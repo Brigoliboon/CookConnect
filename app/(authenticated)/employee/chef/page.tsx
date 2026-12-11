@@ -1041,7 +1041,7 @@ export default function EmployeeChefPage() {
                     isDoubleThursday(sub, selected) ? "Thu+Fri" : isFridayDelivery(sub, selected) ? "Fri on Thu" : "",
                   ].filter(Boolean)
                   return (
-                    <div key={sub.id} className={`flex items-center gap-3 border-t border-[#F1F5F9] px-3 py-2 first:border-t-0 md:min-h-16 md:px-4 ${depleted ? "opacity-60" : ""}`}>
+                    <div key={sub.id} className={`flex flex-wrap items-center gap-3 border-t border-[#F1F5F9] px-3 py-3 first:border-t-0 md:min-h-16 md:flex-nowrap md:px-4 md:py-2 ${depleted ? "opacity-60" : ""}`}>
                       <span className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${tone.bg} ${tone.text}`}>
                         {initials(name)}
                       </span>
@@ -1068,10 +1068,9 @@ export default function EmployeeChefPage() {
                             <span key={extra} className="text-[#64748B]">{extra}</span>
                           ))}
                           {restrictions.length > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2 py-0.5 font-medium text-[#92400E]">
+                            <span className="hidden items-start gap-1 rounded-lg bg-[#FEF3C7] px-2 py-0.5 font-medium text-[#92400E] md:inline-flex">
                               <TriangleAlert size={12} />
-                              Avoids: {restrictions.slice(0, 2).join(", ")}
-                              {restrictions.length > 2 ? ` +${restrictions.length - 2}` : ""}
+                              Avoids: {restrictions.join(", ")}
                             </span>
                           )}
                         </div>
@@ -1095,6 +1094,15 @@ export default function EmployeeChefPage() {
                       >
                         {depleted ? "None" : done > 0 ? "Edit" : "Set"}
                       </button>
+                      {restrictions.length > 0 && (
+                        <div className="w-full min-w-0 rounded-xl bg-[#FEF3C7] px-3 py-2 text-sm text-[#78350F] md:hidden">
+                          <p className="flex items-center gap-1.5 font-semibold">
+                            <TriangleAlert size={14} aria-hidden="true" />
+                            Avoids
+                          </p>
+                          <p className="mt-0.5 break-words">{restrictions.join(", ")}</p>
+                        </div>
+                      )}
                     </div>
                   )
                 })}
