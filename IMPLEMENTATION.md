@@ -164,6 +164,8 @@ Boon confirmed 2026-11-24: v1 is pick-one and required only; the order snapshot 
 
 ## Progress log
 
+- 2026-12-12: Chef subscriber restrictions (FR-17, FR-31, NFR-3): show the complete restriction list in a full-width, wrapping block on mobile and retain a compact layout on larger screens. Manual phone, tablet, desktop, and picker checks are in `tests/CHEF_SCHEDULES_TESTCASE.md` (C25).
+
 Newest first. Times are Asia/Manila (UTC+8).
 
 - 2026-11-26 17:20: Contact form on `feat/m14-contact-form-email` (FR-51). The landing page Contact form had no submit handler, so nothing was sent. It now posts to a new `POST /api/contact` that emails the restaurant through the existing Gmail SMTP setup (`GMAIL_USER`, `GMAIL_APP_PASSWORD`), to `CONTACT_TO_EMAIL` if set, otherwise to the Gmail account itself, with Reply-To set to the visitor so staff can answer straight from the inbox. Unlike the staff notifications this one reports failure, so the form shows a sent, invalid, too-many or could-not-send message in EN/AR. Checks: required fields and length limits, line breaks stripped from the name (header injection), email validated, hidden honeypot field, 5 messages per 10 minutes per IP (in the memory of one server instance, so it only slows floods). Messages are not stored. New files `lib/contact/message.ts`, `lib/contact/rate-limit.ts`, `app/api/contact/route.ts`; `sendContactEmail` in `lib/notifications/email.ts` (shared `createTransporter`). `npx tsc --noEmit` and eslint clean; the route passed 21 checks against a stubbed mailer and the form was exercised in a browser against a stubbed API. No real email has been sent: not tried against Gmail. Cases are in `tests/CONTACT_FORM_TESTCASE.md`.
