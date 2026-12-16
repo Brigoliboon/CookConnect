@@ -72,3 +72,21 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.cc-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: 999px;
+  background: #10774b;
+  border: 1px solid #10774b;
+  padding: .75rem 1.25rem;
+  color: white;
+  font-size: .93rem;
+  font-weight: 700;
+}
+.cc-outline { background: white; color: #10774b; }
+.cc-action:hover { background: #094d30; color: white; }
+.cc-home section { scroll-margin-top: 5rem; }
+.cc-home, #catalog { color: #103f2a; background: white; }

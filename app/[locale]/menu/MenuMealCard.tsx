@@ -4,7 +4,6 @@ import { useState } from "react"
 import { Flame, Beef, Wheat, ChevronDown, ShoppingCart, Check } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { imageSrcSet, imageVariant } from "@/lib/images"
-import { DirhamSign } from "@/components/ui/DirhamSign"
 import { useAddMealToCart } from "@/components/modifiers/ModifierPickerProvider"
 import { useModifierPrefetch } from "@/hooks/useModifierPrefetch"
 import type { MenuItem } from "./MenuClient"
@@ -20,8 +19,8 @@ export interface AddonTargetState {
   image: string
 }
 
-const LIST_GRID = "flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-4 xl:grid-cols-3"
-const COMPACT_GRID = "flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4"
+const LIST_GRID = "flex flex-col gap-4"
+const COMPACT_GRID = "grid grid-cols-2 gap-3 md:grid-cols-3"
 
 export function menuCardGridClass(variant: MenuCardVariant) {
   return variant === "compact" ? COMPACT_GRID : LIST_GRID
@@ -35,7 +34,7 @@ export function MenuCardsSkeleton({ variant = "list" }: { variant?: MenuCardVari
         <div
           key={index}
           className={`flex overflow-hidden rounded-2xl border border-neutral-100 bg-white ${
-            compact ? "md:flex-col" : ""
+            compact ? "flex-col" : ""
           }`}
         >
           <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3 sm:p-4">
@@ -54,7 +53,7 @@ export function MenuCardsSkeleton({ variant = "list" }: { variant?: MenuCardVari
           <div
             className={`m-3 h-24 w-24 shrink-0 animate-pulse self-center rounded-xl bg-neutral-100 sm:m-4 sm:h-28 sm:w-28 ${
               compact
-                ? "md:order-first md:m-0 md:aspect-[4/3] md:h-auto md:w-full md:self-auto md:rounded-none"
+                ? "order-first m-0 aspect-[4/3] h-auto w-full self-auto rounded-none sm:m-0 sm:h-auto sm:w-full"
                 : ""
             }`}
           />
@@ -117,14 +116,14 @@ export function MenuMealCard({
       onClick={onClick}
       onMouseEnter={prefetch}
       onTouchStart={prefetch}
-      className={`group flex cursor-pointer overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-colors hover:border-neutral-300 hover:shadow-sm ${
-        compact ? "md:flex-col" : ""
+      className={`group flex min-w-0 cursor-pointer shadow-sm rounded-2xl border border-neutral-200 bg-white transition-colors hover:border-neutral-300 hover:shadow-sm ${
+        compact ? "flex-col" : ""
       }`}
     >
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
         <div className="min-w-0">
-          <h3 className="font-nunito truncate text-base font-bold leading-tight text-neutral-900" title={name}>
-            {name}
+          <h3 className="font-nunito break-words text-base font-bold leading-tight text-neutral-900" title={name}>
+            <button type="button" className="text-start" onClick={event => { event.stopPropagation(); onClick() }}>{name}</button>
           </h3>
           {description && (
             <p className="font-nunito mt-1 line-clamp-2 text-xs text-neutral-500">{description}</p>
@@ -144,6 +143,7 @@ export function MenuMealCard({
             <Wheat size={11} className="text-macro-carbs" />
             {displayCarbs.toFixed(0)}g
           </span>
+          <span>{mt("fats", {value: (activeServing?.nutrition?.fats_g ?? item.fats).toFixed(0)})}</span>
         </div>
 
         {servings.length > 1 && (
@@ -170,8 +170,7 @@ export function MenuMealCard({
                     <span className="truncate">{serving.name ?? mt("servingFallback", { index: index + 1 })}</span>
                     {serving.price != null && (
                       <span className="ml-2 flex shrink-0 items-center gap-1">
-                        <DirhamSign className="size-3" />
-                        {serving.price}
+                        <bdi dir="ltr">AED {serving.price.toFixed(2)}</bdi>
                       </span>
                     )}
                   </button>
@@ -181,18 +180,17 @@ export function MenuMealCard({
           </div>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
           <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-brand-900">
-            <DirhamSign className="size-3.5" />
-            {displayPrice}
+            <bdi dir="ltr">AED {displayPrice.toFixed(2)}</bdi>
           </span>
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); handleAdd() }}
-            className={`flex shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+            className={`flex grow items-center justify-center gap-1.5 rounded-full px-2 py-3 text-xs font-semibold transition-all ${
               added
                 ? "bg-emerald-50 text-emerald-600"
-                : "border border-neutral-900/15 text-neutral-800 hover:bg-neutral-900 hover:text-white"
+                : "bg-[#10774b] text-white hover:bg-green-950"
             }`}
           >
             {added ? (
@@ -213,7 +211,7 @@ export function MenuMealCard({
       <div
         className={`relative m-3 h-24 w-24 shrink-0 self-center overflow-hidden rounded-xl bg-neutral-100 sm:m-4 sm:h-28 sm:w-28 ${
           compact
-            ? "md:order-first md:m-0 md:aspect-[4/3] md:h-auto md:w-full md:self-auto md:rounded-none"
+            ? "order-first m-0 aspect-[4/3] h-auto w-full self-auto rounded-none sm:m-0 sm:h-auto sm:w-full"
             : ""
         }`}
       >
@@ -222,7 +220,7 @@ export function MenuMealCard({
           srcSet={imageSrcSet(imgSrc, [96, 600])}
           sizes={
             compact
-              ? "(max-width: 767px) 96px, (max-width: 1024px) 50vw, 25vw"
+              ? "(max-width: 767px) 48vw, (max-width: 1024px) 50vw, 25vw"
               : "(max-width: 640px) 96px, 112px"
           }
           alt={name}

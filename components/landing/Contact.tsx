@@ -24,7 +24,7 @@ const fadeUp = {
 }
 
 const inputClass =
-  "font-nunito w-full border-b border-black/10 bg-transparent px-0 py-3 text-sm text-black outline-none transition-colors placeholder:text-black/20 focus:border-black"
+  "font-nunito w-full rounded-xl border border-green-900/25 bg-white px-4 py-3 text-sm text-black outline-none transition-colors placeholder:text-black/60 focus:border-black"
 
 type SendState = "idle" | "sending" | "sent" | "error" | "invalid" | "tooMany"
 
@@ -33,14 +33,16 @@ export function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "", website: "" })
   const [sendState, setSendState] = useState<SendState>("idle")
   const mapRef = useRef<HTMLDivElement>(null)
-  const [mapInView, setMapInView] = useState(
-    () => typeof window === "undefined" || typeof IntersectionObserver === "undefined",
-  )
+  const [mapInView, setMapInView] = useState(false)
 
   useEffect(() => {
     if (mapInView) return
     const el = mapRef.current
     if (!el) return
+    if (typeof IntersectionObserver === "undefined") {
+      const timer = window.setTimeout(() => setMapInView(true), 0)
+      return () => window.clearTimeout(timer)
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -95,7 +97,7 @@ export function Contact() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-80px" }}
-      className="bg-neutral-50 px-8 py-32"
+      className="mx-auto max-w-7xl bg-white px-5 py-20"
     >
       <div className="flex flex-col gap-16 lg:flex-row">
         <motion.div variants={fadeUp} className="flex flex-col gap-6 lg:w-[55%]">
@@ -110,6 +112,7 @@ export function Contact() {
               </div>
             ))}
           </div>
+          <a className="cc-action self-start" href="https://wa.me/971563356051">WhatsApp ↗</a>
           <div ref={mapRef} className="overflow-hidden rounded-2xl">
             {mapInView ? (
               <ContactMap />
@@ -121,8 +124,8 @@ export function Contact() {
           </div>
         </motion.div>
 
-        <motion.div variants={fadeUp} className="lg:w-[45%]">
-          <span className="font-nunito inline-block text-[11px] font-semibold uppercase tracking-[0.3em] text-black/30">
+        <motion.div variants={fadeUp} className="rounded-3xl bg-[#ecf7e9] p-6 lg:w-[45%]">
+          <span className="font-nunito inline-block text-[11px] font-semibold uppercase tracking-[0.3em] text-green-800">
             {t("eyebrow")}
           </span>
           <h2 className="font-playfair mt-4 text-5xl font-medium leading-tight text-black sm:text-6xl">
@@ -182,7 +185,7 @@ export function Contact() {
             <button
               type="submit"
               disabled={sendState === "sending"}
-              className="font-nunito w-full rounded-xl bg-black px-8 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="font-nunito w-full rounded-full bg-[#10774b] px-8 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {sendState === "sending" ? t("sending") : t("send")}
             </button>

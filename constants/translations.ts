@@ -114,6 +114,10 @@ export const AR_CONTENT: Record<string, string> = {
   "Custom macro targets": "أهداف غذائية مخصصة",
 
   // —— Subscription plans ——
+  "15-Day Meal Plan": "خطة ١٥ يوماً",
+  "20-Day Meal Plan": "خطة ٢٠ يوماً",
+  "45-Day Meal Plan": "خطة ٤٥ يوماً",
+  "Flexible meal count": "عدد وجبات مرن",
   "7-Day Meal Plan": "خطة ٧ أيام",
   "14-Day Meal Plan": "خطة ١٤ يوم",
   "Healthy Diet Plan": "خطة النظام الغذائي الصحي",

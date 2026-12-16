@@ -296,7 +296,7 @@ export function CartDialog({ open, onClose }: { open: boolean; onClose: () => vo
                         )}
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-neutral-900">{item.name}</p>
-                          <p className="text-xs text-neutral-500">{item.price} AED</p>
+                          <p className="text-xs text-neutral-500"><bdi dir="ltr">AED {item.price.toFixed(2)}</bdi></p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 border-t border-neutral-100 pt-2 sm:border-0 sm:pt-0">

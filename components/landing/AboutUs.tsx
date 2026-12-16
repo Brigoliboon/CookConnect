@@ -13,6 +13,7 @@ const fadeUp = {
 }
 
 export function AboutUs() {
+  const copy = useTranslations("store")
   const t = useTranslations("about")
 
   return (
@@ -21,11 +22,12 @@ export function AboutUs() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-80px" }}
-      className="bg-white px-6 py-32"
+      className="mx-auto max-w-6xl bg-white px-6 py-20"
     >
       <div>
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          <motion.div variants={fadeUp} custom={0} className="overflow-hidden rounded-2xl">
+          <motion.div variants={fadeUp} custom={0} className="relative mb-8">
+            <Image src="/landingpage/story.webp" width={520} height={480} alt="" unoptimized className="aspect-square w-4/5 rounded-3xl object-cover"/>
             <Image
               src="/landingpage/cook-connect-team.jpg"
               alt={t("imgAlt")}
@@ -35,7 +37,7 @@ export function AboutUs() {
               decoding="async"
               sizes="(max-width: 1024px) 100vw, 50vw"
               quality={75}
-              className="h-full w-full scale-125 object-cover"
+              className="absolute -bottom-8 end-0 w-3/5 rounded-2xl border-4 border-white shadow-lg"
             />
           </motion.div>
           <motion.div variants={fadeUp} custom={1}>
@@ -49,12 +51,15 @@ export function AboutUs() {
             <p className="font-nunito mt-8 text-base leading-relaxed text-black/70">
               {t("p1Start")} <strong>{t("p1Strong")}</strong> {t("p1Mid")} <strong>{t("p1Strong2")}</strong> {t("p1End")}
             </p>
+            <details className="mt-6 border-y border-green-900/15 py-4">
+              <summary className="cursor-pointer font-bold">{copy("story")}</summary>
             <p className="font-nunito mt-5 text-base leading-relaxed text-black/70">
               {t("p2Start")} <strong>{t("p2Strong")}</strong> {t("p2Mid")} <strong>{t("p2Strong2")}</strong> {t("p2End")}
             </p>
             <p className="font-nunito mt-5 text-base leading-relaxed text-black/70">
               <strong>{t("p3Strong")}</strong> {t("p3Mid")} <strong>{t("p3Strong2")}</strong> {t("p3End")}
             </p>
+            </details>
           </motion.div>
         </div>
       </div>

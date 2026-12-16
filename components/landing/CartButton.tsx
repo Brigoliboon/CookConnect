@@ -33,7 +33,7 @@ export function CartButton({ mobile = false, onOpen }: CartButtonProps) {
   return (
     <button
       onClick={onClick}
-      className="relative rounded-full p-1.5 text-white/60 transition-colors hover:text-white"
+      className="relative rounded-full p-1.5 text-green-950 transition-colors hover:text-green-700"
       aria-label={t("openCart")}
     >
       <ShoppingCart size={mobile ? 17 : 17} />
