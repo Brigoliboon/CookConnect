@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { animate } from "framer-motion"
+import { flightDuration } from "@/components/landing/mealToCart"
+import { useEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { ShoppingBag } from "lucide-react"
 import { getCart, cartLineKey, setCart, type CartItem } from "@/utils/cart"
@@ -9,8 +11,18 @@ export function OrderSummary() {
   const locale = useLocale()
   const t = useTranslations("cart")
   const [items, setItems] = useState<CartItem[]>([])
+  const summary = useRef<HTMLElement>(null)
   useEffect(() => {
-    const sync = () => setItems(getCart())
+    const sync = (event?: Event) => {
+      setItems(getCart())
+      const addedLine = event instanceof CustomEvent && event.detail?.addedLine
+      if (!addedLine || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+      requestAnimationFrame(() => {
+        const line = summary.current?.querySelector<HTMLElement>(`[data-line="${CSS.escape(addedLine)}"]`)
+        if (!line?.offsetWidth) return
+        animate(line, { backgroundColor: ["#dcfce7", "#ffffff"] }, { delay: flightDuration, duration: 0.65 })
+      })
+    }
     sync()
     window.addEventListener("cart-changed", sync)
     return () => window.removeEventListener("cart-changed", sync)
@@ -27,9 +39,9 @@ export function OrderSummary() {
   const open = () => window.dispatchEvent(new Event("open-cart"))
   return (
     <>
-      <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-auto rounded-2xl border border-green-900/10 bg-white p-5 shadow-sm xl:block">
-        <h2 className="mb-5 flex items-center gap-2 text-xl font-bold">
-          <ShoppingBag size={20} />
+      <aside ref={summary} className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-auto rounded-2xl border border-green-900/10 bg-white p-5 shadow-sm xl:block">
+        <h2 className="sticky top-0 z-10 mb-5 flex items-center gap-2 bg-white text-xl font-bold">
+          <ShoppingBag data-cart-target="order" size={20} />
           {t("title")}
         </h2>
         {items.length === 0 ? (
@@ -37,7 +49,7 @@ export function OrderSummary() {
         ) : (
           <>
             {items.map((item) => (
-              <div key={cartLineKey(item)} className="border-t border-green-900/10 py-3">
+              <div key={cartLineKey(item)} data-line={cartLineKey(item)} className="border-t border-green-900/10 py-3">
                 <strong>{item.name}</strong>
                 <p className="text-sm">
                   {item.modifiers
@@ -79,7 +91,7 @@ export function OrderSummary() {
       {items.length > 0 && (
         <div className="fixed inset-x-4 bottom-4 z-30 xl:hidden">
           <button className="cc-action w-full shadow-xl" onClick={open}>
-            <ShoppingBag size={18} />
+            <ShoppingBag data-cart-target="order" size={18} />
             {t("title")} · {price}
           </button>
         </div>

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Flame, Beef, Wheat, ChevronDown, ShoppingCart, Check } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { imageSrcSet, imageVariant } from "@/lib/images"
+import { flyMealToCart } from "@/components/landing/mealToCart"
 import { useAddMealToCart } from "@/components/modifiers/ModifierPickerProvider"
 import { useModifierPrefetch } from "@/hooks/useModifierPrefetch"
 import type { MenuItem } from "./MenuClient"
@@ -92,7 +93,7 @@ export function MenuMealCard({
   const imgSrc = item.image || "/placeholder/empty_plate.svg"
   const compact = variant === "compact"
 
-  async function handleAdd() {
+  async function handleAdd(button: HTMLButtonElement) {
     const key = activeServing
       ? `${name} (${activeServing.name ?? mt("servingFallback", { index: servingIndex + 1 })})`
       : name
@@ -106,6 +107,7 @@ export function MenuMealCard({
       hasAddons: item.has_addons,
     })
     if (!addedOk) return
+    flyMealToCart(elementRef.current, button)
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }
@@ -186,8 +188,8 @@ export function MenuMealCard({
           </span>
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); handleAdd() }}
-            className={`flex grow items-center justify-center gap-1.5 rounded-full px-2 py-3 text-xs font-semibold transition-all ${
+            onClick={(e) => { e.stopPropagation(); handleAdd(e.currentTarget) }}
+            className={`flex grow items-center justify-center gap-1.5 rounded-full px-2 py-3 text-xs font-semibold transition-all motion-safe:active:scale-95 ${
               added
                 ? "bg-emerald-50 text-emerald-600"
                 : "bg-[#10774b] text-white hover:bg-green-950"

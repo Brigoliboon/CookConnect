@@ -30,6 +30,7 @@ type SendState = "idle" | "sending" | "sent" | "error" | "invalid" | "tooMany"
 
 export function Contact() {
   const t = useTranslations("contact")
+  const store = useTranslations("store")
   const [form, setForm] = useState({ name: "", email: "", message: "", website: "" })
   const [sendState, setSendState] = useState<SendState>("idle")
   const mapRef = useRef<HTMLDivElement>(null)
@@ -112,7 +113,9 @@ export function Contact() {
               </div>
             ))}
           </div>
-          <a className="cc-action self-start" href="https://wa.me/971563356051">WhatsApp ↗</a>
+          <a className="cc-action self-start" href="https://wa.me/971563356051">
+            {store("order")} ↗
+          </a>
           <div ref={mapRef} className="overflow-hidden rounded-2xl">
             {mapInView ? (
               <ContactMap />

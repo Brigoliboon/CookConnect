@@ -61,7 +61,7 @@ export function HealthyCampaign() {
               height={492}
               loading="lazy"
               decoding="async"
-              sizes="(max-width: 640px) 0vw, 45vw"
+              sizes="(max-width: 639px) 100vw, (max-width: 1216px) 45vw, 520px"
               quality={70}
               className="mr-[-10%] h-[130%] w-auto translate-y-[5%] object-contain drop-shadow-2xl max-sm:mr-[-20%] max-sm:h-[100%]"
             />
@@ -77,48 +77,23 @@ export function HealthyCampaign() {
           </h3>
           <div className="mt-6 h-px w-12 bg-black/20" />
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            <div className="overflow-hidden rounded-2xl border border-green-900/10 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:flex-row">
-              <Image
-                src="/healthy-section/section-1.png"
-                alt=""
-                width={128}
-                height={192}
-                loading="lazy"
-                decoding="async"
-                sizes="128px"
-                quality={70}
-                className="w-full h-48 object-cover"
-              />
-              <p className="font-nunito p-6 leading-relaxed text-green-950/80">{t("fact1")}</p>
-            </div>
-            <div className="overflow-hidden rounded-2xl border border-green-900/10 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:flex-row">
-              <Image
-                src="/healthy-section/section-2.png"
-                alt=""
-                width={128}
-                height={192}
-                loading="lazy"
-                decoding="async"
-                sizes="128px"
-                quality={70}
-                className="w-full h-48 object-cover"
-              />
-              <p className="font-nunito p-6 leading-relaxed text-green-950/80">{t("fact2")}</p>
-            </div>
-            <div className="overflow-hidden rounded-2xl border border-green-900/10 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:flex-row">
-              <Image
-                src="/healthy-section/section-3.png"
-                alt=""
-                width={128}
-                height={192}
-                loading="lazy"
-                decoding="async"
-                sizes="128px"
-                quality={70}
-                className="w-full h-48 object-cover"
-              />
-              <p className="font-nunito p-6 leading-relaxed text-green-950/80">{t("fact3")}</p>
-            </div>
+            {(["fact1", "fact2", "fact3"] as const).map((fact, index) => (
+              <div
+                key={fact}
+                className="overflow-hidden rounded-2xl border border-green-900/10 shadow-sm transition-transform duration-300 hover:-translate-y-1"
+              >
+                <div className="relative h-48">
+                  <Image
+                    src={`/healthy-section/section-${index + 1}.png`}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1216px) 370px, (min-width: 768px) calc((100vw - 104px) / 3), (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)"
+                    className="object-cover"
+                  />
+                </div>
+                <p className="font-nunito p-6 leading-relaxed text-green-950/80">{t(fact)}</p>
+              </div>
+            ))}
           </div>
         </motion.div>
       </motion.div>

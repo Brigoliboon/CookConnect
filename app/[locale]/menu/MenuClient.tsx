@@ -7,7 +7,7 @@ import useSWRInfinite from "swr/infinite"
 import { motion } from "framer-motion"
 import { Search, X, ArrowUp, ArrowUpDown } from "lucide-react"
 import { useTranslations, useLocale } from "next-intl"
-import { Link } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 import { translateContent } from "@/constants/translations"
 import { OrderSummary } from "./OrderSummary"
 import { Nav } from "@/components/landing/Nav"
@@ -117,18 +117,17 @@ const sortOptions = [
   { id: "price_desc", labelKey: "sortPriceDesc" },
 ]
 
-export default function MenuClient({
-  initialData,
-  idsParam = null,
-  checkoutRequested = false,
-}: {
+interface MenuClientProps {
   initialData?: RecipeListResponse
   idsParam?: string | null
   checkoutRequested?: boolean
-}) {
+  categoryPage?: { slug: string; title: string; items: MenuItem[]; emptyLabel: string }
+}
+
+export default function MenuClient(props: MenuClientProps) {
   return (
     <Suspense>
-      <CatalogContent initialData={initialData} idsParam={idsParam} checkoutRequested={checkoutRequested} />
+      <CatalogContent {...props} />
     </Suspense>
   )
 }
@@ -137,11 +136,9 @@ function CatalogContent({
   initialData,
   idsParam = null,
   checkoutRequested = false,
-}: {
-  initialData?: RecipeListResponse
-  idsParam?: string | null
-  checkoutRequested?: boolean
-}) {
+  categoryPage,
+}: MenuClientProps) {
+  const router = useRouter()
   const t = useTranslations("catalog")
   const ft = useTranslations("featured")
   const locale = useLocale()
@@ -149,7 +146,7 @@ function CatalogContent({
   const sharedIdsKey = useMemo(() => [...sharedIds].sort().join(","), [sharedIds])
   const [showTop, setShowTop] = useState(false)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
-  const [activeCategory, setActiveCategory] = useState("all")
+  const [activeCategory, setActiveCategory] = useState(categoryPage?.slug ?? "all")
   const [activeSub, setActiveSub] = useState<string | null>(null)
   const [search, setSearch] = useState("")
   const [searchInput, setSearchInput] = useState("")
@@ -158,6 +155,16 @@ function CatalogContent({
   const [isSwitching, setIsSwitching] = useState(false)
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false)
   const sortDropdownRef = useRef<HTMLDivElement | null>(null)
+  const categoryList = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const scroller = categoryList.current
+    const chip = scroller?.querySelector('button[aria-pressed="true"]')
+    if (!chip || !scroller || scroller.scrollWidth <= scroller.clientWidth) return
+    const bounds = chip.getBoundingClientRect()
+    const container = scroller.getBoundingClientRect()
+    scroller.scrollBy({ left: bounds.left + bounds.width / 2 - container.left - container.width / 2 })
+  }, [activeCategory])
+
   const subCategoryRef = useRef<HTMLDivElement | null>(null)
   const checkoutHandledRef = useRef<string | null>(null)
 
@@ -189,11 +196,12 @@ function CatalogContent({
 
   const getKey = useCallback(
     (index: number, previousPage: RecipeListResponse | null) => {
+      if (categoryPage) return null
       if (idsParam && sharedIds.length === 0) return null
       if (previousPage && previousPage.data.length < PAGE_SIZE) return null
       return buildUrl(index * PAGE_SIZE)
     },
-    [buildUrl, idsParam, sharedIds.length],
+    [buildUrl, idsParam, sharedIds.length, categoryPage],
   )
 
   const fallbackMatchesQuery =
@@ -213,14 +221,29 @@ function CatalogContent({
     parallel: false,
   })
 
-  const menuItems = useMemo(
-    () =>
-      (pages ?? [])
+  const menuItems = useMemo(() => {
+    if (!categoryPage) {
+      return (pages ?? [])
         .flatMap((page) => page.data)
-        .map((recipe) => mapRecipe(recipe as unknown as Record<string, unknown>)),
-    [pages],
-  )
-  const total = pages?.[0]?.total ?? 0
+        .map((recipe) => mapRecipe(recipe as unknown as Record<string, unknown>))
+    }
+
+    // Category pages already load every localized item for their ItemList schema.
+    const terms = search.toLocaleLowerCase(locale).split(/\s+/).filter(Boolean)
+    const matches = categoryPage.items.filter((item) => {
+      if (activeSub && item.category !== subValues[activeSub]) return false
+      const text = `${item.name} ${item.description} ${item.category}`.toLocaleLowerCase(locale)
+      return terms.every((term) => text.includes(term))
+    })
+    if (sort === "default") return matches
+    const direction = sort.endsWith("_desc") ? -1 : 1
+    return matches.sort((a, b) => {
+      if (sort.startsWith("name")) return direction * a.name.localeCompare(b.name, locale)
+      const field = sort.startsWith("calories") ? "calories" : "price"
+      return direction * (a[field] - b[field])
+    })
+  }, [pages, categoryPage, activeSub, search, sort, locale])
+  const total = categoryPage ? menuItems.length : (pages?.[0]?.total ?? 0)
   const loading = isLoading && menuItems.length === 0
   const loadingMore = isValidating && size > 1
   const hasMore = menuItems.length < total
@@ -302,21 +325,25 @@ function CatalogContent({
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (searchInput === search) return
-    setIsSwitching(true)
+    setIsSwitching(!categoryPage)
     setSearch(searchInput)
   }
 
   function handleCategoryClick(catId: string) {
     if (catId === activeCategory) return
+    if (categoryPage) {
+      router.push(catId === "all" ? "/menu" : `/menu/${catId}`)
+      return
+    }
     const category = categories.find((item) => item.id === catId)
     setIsSwitching(true)
     setActiveCategory(catId)
     setActiveSub(category?.subs?.[0] ?? null)
   }
 
-  function handleSubClick(sub: string) {
+  function handleSubClick(sub: string | null) {
     if (sub === activeSub) return
-    setIsSwitching(true)
+    setIsSwitching(!categoryPage)
     setActiveSub(sub)
   }
 
@@ -324,12 +351,12 @@ function CatalogContent({
     <>
       <Nav />
 
-      <section id="catalog" className="min-h-screen bg-gradient-to-b from-white to-[#f7fbf6] pt-28 pb-24">
+      <main id="catalog" className="min-h-screen bg-gradient-to-b from-white to-[#f7fbf6] pt-28 pb-24">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="font-playfair mb-3 text-4xl font-semibold text-[#103f2a] sm:text-5xl">
-                {locale === "ar" ? "قائمة الأكل الصحي في عجمان" : "Healthy Food Menu in Ajman"}
+                {categoryPage?.title ?? (locale === "ar" ? "قائمة الأكل الصحي في عجمان" : "Healthy Food Menu in Ajman")}
               </h1>
               <p className="mb-4 text-lg">{t("subtitle")}</p>
               <p className="mb-8 text-sm font-semibold">
@@ -337,7 +364,7 @@ function CatalogContent({
               </p>
             </div>
             <Image
-              src="/menu-icons/meals.webp"
+              src={activeCat?.image ?? "/menu-icons/meals.webp"}
               width={180}
               height={180}
               alt=""
@@ -346,7 +373,7 @@ function CatalogContent({
             />
           </div>
           <div className="grid items-start gap-5 lg:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[215px_minmax(0,1fr)_280px]">
-            <aside className="sticky top-16 z-20 min-w-0 overflow-x-auto rounded-2xl border border-green-900/10 bg-white p-2 lg:top-24 lg:max-h-[calc(100dvh-7rem)]">
+            <aside ref={categoryList} className="sticky top-16 z-20 min-w-0 overflow-x-auto rounded-2xl border border-green-900/10 bg-white p-2 lg:top-24 lg:max-h-[calc(100dvh-7rem)]">
               <h2 className="hidden px-3 py-4 text-xs font-bold uppercase tracking-widest lg:block">
                 {t("categories")}
               </h2>
@@ -414,7 +441,7 @@ function CatalogContent({
                       <button
                         type="button"
                         onClick={() => {
-                          if (searchInput || search) setIsSwitching(true)
+                          if (searchInput || search) setIsSwitching(!categoryPage)
                           setSearchInput("")
                           setSearch("")
                         }}
@@ -470,7 +497,7 @@ function CatalogContent({
                             role="option"
                             aria-selected={option.id === sort}
                             onClick={() => {
-                              setIsSwitching(true)
+                              setIsSwitching(!categoryPage)
                               setSort(option.id)
                               setSortDropdownOpen(false)
                             }}
@@ -498,13 +525,14 @@ function CatalogContent({
                   className="no-scrollbar relative mb-4 min-w-0 snap-x snap-mandatory overflow-x-auto"
                 >
                   <div className="flex min-w-fit gap-4 px-4 sm:px-6 lg:px-8">
-                    {activeCat.subs.map((sub) => (
+                    {(categoryPage ? ["all", ...activeCat.subs] : activeCat.subs).map((sub) => (
                       <button
                         key={sub}
                         type="button"
                         data-sub={sub}
+                        aria-pressed={(activeSub ?? "all") === sub}
                         onClick={() => {
-                          handleSubClick(sub)
+                          handleSubClick(sub === "all" ? null : sub)
                           requestAnimationFrame(() => {
                             if (subCategoryRef.current) {
                               const btn = subCategoryRef.current.querySelector(`[data-sub="${sub}"]`)
@@ -519,19 +547,19 @@ function CatalogContent({
                           })
                         }}
                         className={`shrink-0 px-4 py-3 text-sm font-medium transition-colors duration-300 border-b-2 snap-center ${
-                          activeSub === sub
+                          (activeSub ?? "all") === sub
                             ? "border-brand-900 text-brand-900"
                             : "border-transparent text-neutral-500 hover:text-neutral-900"
                         } whitespace-nowrap`}
                       >
-                        {ft(`subs.${sub}`)}
+                        {sub === "all" ? ft("cats.all") : ft(`subs.${sub}`)}
                       </button>
                     ))}
                   </div>
                 </div>
               )}
 
-              <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={2}>
+              <motion.div initial={categoryPage ? false : "hidden"} animate="visible" variants={fadeUp} custom={2}>
                 {loading || isSwitching ? (
                   <div aria-busy="true">
                     <MenuCardsSkeleton variant={cardVariant} />
@@ -571,7 +599,9 @@ function CatalogContent({
                   </>
                 ) : (
                   <div className="flex h-64 items-center justify-center border border-neutral-200 bg-neutral-50">
-                    <p className="font-nunito text-sm text-neutral-500">{t("noResults")}</p>
+                    <p className="font-nunito text-sm text-neutral-500">
+                      {categoryPage?.items.length === 0 ? categoryPage.emptyLabel : t("noResults")}
+                    </p>
                   </div>
                 )}
               </motion.div>
@@ -604,7 +634,7 @@ function CatalogContent({
             </ul>
           </nav>
         </div>
-      </section>
+      </main>
 
       {showTop && (
         <button

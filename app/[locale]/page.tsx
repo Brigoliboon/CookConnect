@@ -82,9 +82,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <Link className="cc-action cc-outline" href="#subscription">
               {t("plans")}
             </Link>
-            <a className="cc-action cc-outline" href="https://wa.me/971563356051">
-              {t("order")}
-            </a>
+            <Link className="cc-action cc-outline" href="/menu">
+              {t("orderOnline")}
+            </Link>
           </div>
         </section>
         <Contact />

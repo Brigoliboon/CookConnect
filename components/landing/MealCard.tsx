@@ -5,6 +5,7 @@ import Image from "next/image"
 import { motion } from "framer-motion"
 import { ShoppingCart, Check, Flame, Beef, Wheat, Bubbles } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { flyMealToCart } from "@/components/landing/mealToCart"
 import { useAddMealToCart } from "@/components/modifiers/ModifierPickerProvider"
 import { useModifierPrefetch } from "@/hooks/useModifierPrefetch"
 import { imageVariant } from "@/lib/images"
@@ -67,7 +68,7 @@ export function MealCard({
 
   const addMealToCart = useAddMealToCart()
   const { elementRef, prefetch } = useModifierPrefetch<HTMLDivElement>(id, Boolean(has_modifiers) && Boolean(id))
-  async function handleAdd() {
+  async function handleAdd(button: HTMLButtonElement) {
     const key = activeServing ? `${name} (${activeServing.name ?? t("servingFallback", { index: servingIndex + 1 })})` : name
     const addedOk = await addMealToCart({
       recipeId: id ?? "",
@@ -78,6 +79,7 @@ export function MealCard({
       hasAddons: has_addons,
     })
     if (!addedOk) return
+    flyMealToCart(elementRef.current, button)
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }
@@ -154,8 +156,8 @@ export function MealCard({
 
         <div className="mt-3">
           <button
-            onClick={(e) => { e.stopPropagation(); handleAdd() }}
-            className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2 text-xs font-semibold transition-all ${
+            onClick={(e) => { e.stopPropagation(); handleAdd(e.currentTarget) }}
+            className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2 text-xs font-semibold transition-all motion-safe:active:scale-95 ${
               added
                 ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-800"
                 : "bg-[#10774b] text-white hover:bg-green-900"

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 import { ShoppingCart } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { getCartCount } from "@/utils/cart"
@@ -13,6 +13,7 @@ interface CartButtonProps {
 
 export function CartButton({ mobile = false, onOpen }: CartButtonProps) {
   const t = useTranslations("nav")
+  const reducedMotion = useReducedMotion()
   const [count, setCount] = useState(0)
 
   useEffect(() => {
@@ -32,6 +33,7 @@ export function CartButton({ mobile = false, onOpen }: CartButtonProps) {
 
   return (
     <button
+      data-cart-target="nav"
       onClick={onClick}
       className="relative rounded-full p-1.5 text-green-950 transition-colors hover:text-green-700"
       aria-label={t("openCart")}
@@ -40,7 +42,7 @@ export function CartButton({ mobile = false, onOpen }: CartButtonProps) {
       {count > 0 && (
         <motion.span
           key={count}
-          initial={{ scale: 0.5 }}
+          initial={reducedMotion ? false : { scale: 0.5 }}
           animate={{ scale: 1 }}
           className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white"
         >

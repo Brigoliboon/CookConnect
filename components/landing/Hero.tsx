@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import Image from "next/image"
-import { Leaf, CalendarDays, Bike, HeartPulse, ArrowRight, MessageCircle } from "lucide-react"
+import { Leaf, CalendarDays, Bike, HeartPulse, ArrowRight } from "lucide-react"
 import { useLocale } from "next-intl"
 import { MealCard } from "@/components/landing/MealCard"
 import { useShowcase } from "@/hooks/useShowcase"
@@ -52,10 +52,6 @@ export function Hero() {
             </Link>
           </div>
           <p className="my-5 font-bold">{t("eyebrow")}</p>
-          <a className="inline-flex items-center gap-2 font-bold text-[#10774b]" href="https://wa.me/971563356051">
-            <MessageCircle size={18} />
-            {copy("order")}
-          </a>
         </div>
         <div className="relative isolate mx-auto w-4/5 max-w-md">
           <div className="absolute inset-y-6 start-1/3 -z-10 w-screen bg-[#d9f3cd]" />

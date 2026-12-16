@@ -95,6 +95,9 @@ Groups may be sides or non-recipe choices such as spice level; option `recipe_id
 - [ ] **C7** `/api/recipe` and other catalog payloads include `has_modifiers` (true only when the meal has an active linked group with an active option) and still include `has_addons` from the old `recipe_addons` table
 - [ ] **C8** Groups for `has_modifiers` meals are prefetched when the card enters the viewport or on hover/touch; a later add uses the cache (no second request). If the cache is still empty, the picker opens immediately with a loading state inside the dialog
 - [ ] **C9** On mobile, the old `/api/recipe-addons` request runs only when `has_addons` is true, and the response is cached
+- [ ] **C10** On the landing page, menu and category pages, cancelling a picker leaves the cart unchanged and triggers no flight. Confirming adds one item immediately and sends its photo to the visible cart.
+- [ ] **C11** In English and Arabic, check the desktop order panel, mobile order bar on the first add, and homepage cart. A repeated add with identical options updates the same line. Different options highlight the corresponding separate line.
+- [ ] **C12** With reduced motion enabled, the count and Added label update without the flight, bounce or row flash.
 
 ## O — Order display
 

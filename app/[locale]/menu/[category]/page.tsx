@@ -6,10 +6,7 @@ import { createClient } from "@/utils/supabase/server";
 import { listRecipes } from "@/lib/supabase/tables/recipes";
 import { SITE_URL, localeUrl, ogImage, nutritionJsonLd } from "@/lib/seo";
 import { toMenuItem } from "@/lib/menu-map";
-import { Nav } from "@/components/landing/Nav";
-import { Footer } from "@/components/landing/Footer";
-import { CategoryClient } from "./CategoryClient";
-import type { MenuItem } from "../MenuClient";
+import MenuClient, { type MenuItem } from "../MenuClient";
 
 interface CategoryDef {
   db: string[];
@@ -17,7 +14,7 @@ interface CategoryDef {
   labelAr: string;
 }
 
-export const CATEGORY_PAGES: Record<string, CategoryDef> = {
+const CATEGORY_PAGES: Record<string, CategoryDef> = {
   meals: {
     db: ["beef", "chicken", "seafood", "soup", "breakfast", "biryani", "risotto", "vegetable"],
     labelEn: "Meals",
@@ -158,15 +155,15 @@ export default async function CategoryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Nav />
-      <main className="min-h-screen bg-white px-4 pb-16 pt-20 sm:px-6">
-        <CategoryClient
-          items={items}
-          title={headingFor(category, locale)}
-          emptyLabel={locale === "ar" ? "لا توجد وجبات هنا بعد — قريباً." : "Nothing here yet — coming soon."}
-        />
-      </main>
-      <Footer />
+      <MenuClient
+        key={category}
+        categoryPage={{
+          slug: category,
+          title: headingFor(category, locale),
+          items,
+          emptyLabel: locale === "ar" ? "لا توجد وجبات هنا بعد — قريباً." : "Nothing here yet — coming soon.",
+        }}
+      />
     </>
   );
 }

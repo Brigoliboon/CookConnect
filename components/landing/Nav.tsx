@@ -71,6 +71,7 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
   const t = useTranslations("nav")
   const lang = useTranslations("lang")
   const copy = useTranslations("store")
+  const cart = useTranslations("cart")
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
@@ -91,6 +92,23 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
     window.addEventListener("open-cart", openCart)
     return () => window.removeEventListener("open-cart", openCart)
   }, [])
+
+  const orderAction = isMenuPage ? (
+    <button
+      type="button"
+      className="cc-action"
+      onClick={() => {
+        setOpen(false)
+        setCartOpen(true)
+      }}
+    >
+      {cart("title")}
+    </button>
+  ) : (
+    <Link className="cc-action" href="/menu" onClick={() => setOpen(false)}>
+      {copy("orderOnline")}
+    </Link>
+  )
 
   const onHomePage = pathname === "/"
   const links = [
@@ -143,9 +161,7 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
           >
             {t("signIn")}
           </Link>
-          <a className="cc-action" href="https://wa.me/971563356051">
-            {copy("order")}
-          </a>
+          {orderAction}
         </div>
 
         <div className="flex items-center gap-1 xl:hidden">
@@ -196,9 +212,7 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
                   >
                     {t("signIn")}
                   </Link>
-                  <a className="cc-action" href="https://wa.me/971563356051">
-                    {copy("order")}
-                  </a>
+                  {orderAction}
                 </div>
               </div>
             </motion.div>
