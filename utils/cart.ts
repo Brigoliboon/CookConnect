@@ -93,7 +93,10 @@ export function addCartItem(input: AddCartItemInput): CartItem[] {
   }
 
   setCart(cart)
-  if (typeof window !== "undefined") window.dispatchEvent(new Event("cart-changed"))
+  if (typeof window !== "undefined") {
+    const addedLine = cartLineKey(existing ?? cart[cart.length - 1])
+    window.dispatchEvent(new CustomEvent("cart-changed", { detail: { addedLine } }))
+  }
   return cart
 }
 

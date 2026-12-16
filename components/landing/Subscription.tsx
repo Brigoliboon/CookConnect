@@ -26,12 +26,13 @@ function PlanCard({
   t: ReturnType<typeof useTranslations>
   className?: string
 }) {
+  const copy = useTranslations("store")
   const isHealthy = plan.type === "healthy"
   return (
     <div
-      className={`group relative flex flex-col rounded-3xl border p-8 transition-all duration-500 ${
+      className={`group relative flex flex-col rounded-3xl border p-5 transition-all duration-500 ${
         isHealthy
-          ? "border-transparent bg-gradient-to-br from-brand-900 to-[#0d6e3f] text-white shadow-xl [background-image:url(/healthy_sub-banner.png),linear-gradient(to_bottom_right,var(--tw-gradient-from),var(--tw-gradient-to))] bg-cover bg-no-repeat bg-right"
+          ? "border-transparent bg-[#10774b] text-white shadow-lg"
           : "border-neutral-200 bg-white text-black hover:border-black/30 hover:shadow-lg"
       } ${className}`}
     >
@@ -40,8 +41,8 @@ function PlanCard({
           {t("recommended")}
         </span>
       )}
-      <p className="font-playfair text-3xl font-medium">{translateContent(plan.name, locale)}</p>
-      <p className={`font-nunito mt-2 text-sm ${isHealthy ? "text-white/50" : "text-black/40"}`}>{translateContent(plan.description, locale)}</p>
+      <p className="font-playfair text-2xl font-medium">{translateContent(plan.name, locale)}</p>
+      <p className={`font-nunito mt-2 text-sm ${isHealthy ? "text-white/90" : "text-green-950/75"}`}>{translateContent(plan.description, locale)}</p>
       <ul className={`font-nunito mt-6 space-y-3 text-sm ${isHealthy ? "text-white/70" : "text-black/50"}`}>
         {plan.features.map((f) => (
           <li key={f} className="flex items-center gap-3">
@@ -53,13 +54,13 @@ function PlanCard({
       <div className="mt-auto pt-8">
         <Link
           href={`/subscription-onboarding?plan=${plan.id}`}
-          className={`font-nunito flex w-full items-center justify-center rounded-xl py-3.5 text-sm font-semibold transition-all duration-300 ${
+          className={`font-nunito flex w-full items-center justify-center rounded-full py-3.5 text-sm font-semibold transition-all duration-300 ${
             isHealthy
               ? "bg-white text-brand-900 hover:bg-neutral-100"
-              : "bg-black text-white hover:bg-neutral-800"
+              : "border border-[#10774b] text-[#10774b] hover:bg-green-50"
           }`}
         >
-          {t("contactSales")}
+          {copy("select")}
         </Link>
       </div>
     </div>
@@ -118,11 +119,11 @@ export function Subscription() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-80px" }}
-      className="bg-neutral-50 px-6 py-32"
+      className="bg-[#ecf7e9] px-6 py-20"
     >
-      <div className="mx-auto max-w-8xl">
+      <div className="mx-auto max-w-6xl">
         <motion.div variants={fadeUp} custom={0} className="text-center">
-          <span className="font-nunito inline-block text-[11px] font-semibold uppercase tracking-[0.3em] text-black/30">
+          <span className="font-nunito inline-block text-[11px] font-semibold uppercase tracking-[0.3em] text-green-800">
             {t("eyebrow")}
           </span>
           <h2 className="font-playfair mt-4 text-5xl font-medium leading-tight text-black sm:text-6xl">
@@ -134,13 +135,14 @@ export function Subscription() {
           </p>
         </motion.div>
 
-        <div className="mt-20 hidden flex-col items-center gap-6 md:flex md:flex-row md:flex-wrap md:justify-center">
+        <div className="mt-14 hidden gap-4 md:grid md:grid-cols-3 xl:grid-cols-[1.15fr_repeat(3,1fr)]">
+          <div className="row-span-2 hidden rounded-3xl border-4 border-white bg-[url(/landingpage/tray.webp)] bg-cover bg-center xl:block"/>
           {plans.map((plan, i) => (
             <motion.div
               key={plan.id}
               variants={fadeUp}
               custom={i + 1}
-              className="flex w-full max-w-[280px] flex-1"
+              className="flex w-full"
             >
               <PlanCard plan={plan} locale={locale} t={t} className="w-full" />
             </motion.div>

@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import { motion } from "framer-motion"
-import { ShoppingCart, Check, Flame, ChevronDown, Beef, Wheat, Bubbles } from "lucide-react"
+import { ShoppingCart, Check, Flame, Beef, Wheat, Bubbles } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { flyMealToCart } from "@/components/landing/mealToCart"
 import { useAddMealToCart } from "@/components/modifiers/ModifierPickerProvider"
 import { useModifierPrefetch } from "@/hooks/useModifierPrefetch"
 import { imageVariant } from "@/lib/images"
@@ -46,7 +47,7 @@ export function MealCard({
   fats = 0,
   servings,
   scale = 1,
-  width = "w-72 max-sm:w-48",
+  width = "w-64 max-sm:w-56",
   className = "",
   eager = false,
   onClick,
@@ -55,11 +56,8 @@ export function MealCard({
 }: FeaturedMealProps) {
   const t = useTranslations("meals")
   const shortDesc = description.length > 70 ? description.slice(0, 70) + "..." : description
-  const [imageHovered, setImageHovered] = useState(false)
-  const [revealed, setRevealed] = useState(false)
   const [added, setAdded] = useState(false)
   const [servingIndex, setServingIndex] = useState(0)
-  const revealRef = useRef<HTMLDivElement>(null)
 
   const activeServing = servings && servings.length > 0 ? servings[Math.min(servingIndex, servings.length - 1)] : null
   const displayPrice = activeServing?.price ?? price ?? 0
@@ -68,34 +66,9 @@ export function MealCard({
   const displayCarbs = activeServing?.nutrition?.carbs_g ?? carbs
   const displayFats = activeServing?.nutrition?.fats_g ?? fats
 
-  useEffect(() => {
-    const el = revealRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => setRevealed(true), 1250)
-          observer.disconnect()
-        }
-      },
-      { rootMargin: "-50px" },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  const shrunk = revealed && !imageHovered
   const addMealToCart = useAddMealToCart()
   const { elementRef, prefetch } = useModifierPrefetch<HTMLDivElement>(id, Boolean(has_modifiers) && Boolean(id))
-  const setCardRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      revealRef.current = node
-      elementRef.current = node
-    },
-    [elementRef],
-  )
-
-  async function handleAdd() {
+  async function handleAdd(button: HTMLButtonElement) {
     const key = activeServing ? `${name} (${activeServing.name ?? t("servingFallback", { index: servingIndex + 1 })})` : name
     const addedOk = await addMealToCart({
       recipeId: id ?? "",
@@ -106,13 +79,14 @@ export function MealCard({
       hasAddons: has_addons,
     })
     if (!addedOk) return
+    flyMealToCart(elementRef.current, button)
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }
 
   return (
     <div
-      ref={setCardRef}
+      ref={elementRef}
       style={{ scale }}
       onClick={onClick}
       onMouseEnter={prefetch}
@@ -121,11 +95,8 @@ export function MealCard({
     >
       <div className="relative z-10 flex justify-center">
         <motion.div
-          animate={{ width: shrunk ? "70%" : "100%" }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-          className="relative aspect-square overflow-hidden rounded-2xl"
-          onMouseEnter={() => setImageHovered(true)}
-          onMouseLeave={() => setImageHovered(false)}
+                    transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+          className="relative aspect-square w-2/3 overflow-hidden rounded-2xl"
         >
           <MotionImage
             src={imageVariant(image, 600)}
@@ -137,29 +108,28 @@ export function MealCard({
             fetchPriority={eager ? "high" : "low"}
             decoding="async"
             className="object-cover"
-            animate={{ scale: shrunk ? 0.85 : 1 }}
+            whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
           />
         </motion.div>
       </div>
 
       <motion.div
-        animate={{ y: shrunk ? 0 : 20, opacity: shrunk ? 1 : 0 }}
         transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-        className="group/detail -mt-16 rounded-2xl border border-white/10 bg-white/10 px-5 pb-5 pt-15 backdrop-blur-sm opacity-0"
+        className="group/detail -mt-16 rounded-2xl border border-green-900/10 bg-white px-5 pb-5 pt-16 shadow-sm"
       >
         <div className="flex justify-center mb-2">
-          <p className="font-nunito truncate text-sm md:text-base font-bold text-white/90" title={name}>{name}</p>
+          <p className="font-nunito truncate text-sm md:text-base font-bold text-green-950" title={name}>{name}</p>
         </div>
 
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <p className="font-nunito flex items-center gap-1 text-xs text-white/50">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+          <p className="font-nunito flex items-center gap-1 text-xs text-green-950">
             <Flame size={16} className="text-orange-400" /> {displayCalories} Cal
           </p>
-          <p className="font-nunito shrink-0 text-xs md:text-base font-semibold text-white/90">{displayPrice} AED</p>
+          <p className="font-nunito shrink-0 text-xs md:text-base font-semibold text-green-950"><bdi dir="ltr">AED {displayPrice.toFixed(2)}</bdi></p>
         </div>
 
-        <div className="mt-3 flex items-center gap-4 text-[10px] md:text-xs text-white/40">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] md:text-xs text-green-950">
           <span className="flex items-center gap-1.5">
             <Beef size={13} className="text-macro-protein" />
             {displayProtein.toFixed(1)}g
@@ -174,15 +144,23 @@ export function MealCard({
           </span>
         </div>
 
-        <p className="font-nunito h-[39] mt-2 text-xs leading-relaxed text-white/70 line-clamp-2">{shortDesc}</p>
+        {servings && servings.length > 1 && (
+          <select aria-label={t("servingAria")} value={servingIndex}
+            onClick={event => event.stopPropagation()}
+            onChange={event => setServingIndex(Number(event.target.value))}
+            className="mt-2 w-full rounded-lg border p-1 text-xs text-green-950">
+            {servings.map((serving,index) => <option key={index} value={index}>{serving.name ?? t("servingFallback", {index: index+1})}</option>)}
+          </select>
+        )}
+        <p className="font-nunito h-9 mt-2 text-xs leading-relaxed text-green-950 line-clamp-2">{shortDesc}</p>
 
-        <div className="mt-3 opacity-0 transition-all duration-200 group-hover/detail:opacity-100 max-sm:opacity-100">
+        <div className="mt-3">
           <button
-            onClick={(e) => { e.stopPropagation(); handleAdd() }}
-            className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2 text-xs font-semibold transition-all ${
+            onClick={(e) => { e.stopPropagation(); handleAdd(e.currentTarget) }}
+            className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2 text-xs font-semibold transition-all motion-safe:active:scale-95 ${
               added
-                ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
-                : "border-white/20 text-white hover:bg-white/10"
+                ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-800"
+                : "bg-[#10774b] text-white hover:bg-green-900"
             }`}
           >
             {added ? (

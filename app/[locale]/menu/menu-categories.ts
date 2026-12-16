@@ -1,6 +1,3 @@
-export const DEFAULT_CATEGORY = "meals"
-export const DEFAULT_SUBCATEGORY = "beef"
-
 export interface MenuCategory {
   id: string
   image: string

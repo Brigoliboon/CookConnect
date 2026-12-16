@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react"
 import dynamic from "next/dynamic"
 import { motion, AnimatePresence } from "framer-motion"
-import { useTheme } from "@/hooks/useTheme"
-import { Sun, Moon, Menu, X } from "lucide-react"
+import Image from "next/image"
+import { Menu, X } from "lucide-react"
 import { useTranslations, useLocale } from "next-intl"
 import { Link, usePathname } from "@/i18n/navigation"
 import { CartButton } from "@/components/landing/CartButton"
@@ -13,7 +13,15 @@ const CartDialog = dynamic(() => import("@/components/landing/CartDialog").then(
   ssr: false,
 })
 
-function LangSwitch({ compact = false, switching = false, onSwitch }: { compact?: boolean; switching?: boolean; onSwitch?: () => void }) {
+function LangSwitch({
+  compact = false,
+  switching = false,
+  onSwitch,
+}: {
+  compact?: boolean
+  switching?: boolean
+  onSwitch?: () => void
+}) {
   const lang = useTranslations("lang")
   const locale = useLocale()
   const pathname = usePathname()
@@ -24,8 +32,11 @@ function LangSwitch({ compact = false, switching = false, onSwitch }: { compact?
       aria-label={lang("label")}
       className={`flex items-center gap-1 ${compact ? "" : "max-sm:hidden"}`}
     >
-      <span className="font-nunito text-xs font-semibold text-white/60 max-sm:hidden">{lang("label")}</span>
-      <div dir="ltr" className="relative overflow-hidden rounded-full border border-white/15 bg-white/10 backdrop-blur-sm">
+      <span className="font-nunito text-xs font-semibold text-green-950 max-sm:hidden">{lang("label")}</span>
+      <div
+        dir="ltr"
+        className="relative overflow-hidden rounded-full border border-green-900/15 bg-green-50 backdrop-blur-sm"
+      >
         <motion.div
           aria-hidden
           animate={{ x: currentIndex * 100 + "%" }}
@@ -35,14 +46,16 @@ function LangSwitch({ compact = false, switching = false, onSwitch }: { compact?
         {(["EN", "AR"] as const).map((code, i) => {
           const target = i === 0 ? "en" : "ar"
           const active = currentIndex === i
-          const className = `relative z-10 py-1 text-center text-[11px] font-bold tracking-wider transition-colors ${compact ? "w-9" : "w-11"}`
+          const className = `relative z-10 inline-block py-1 text-center text-[11px] font-bold tracking-wider transition-colors ${compact ? "w-9" : "w-11"}`
           const content = switching ? (
             <span className="mx-auto block size-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
           ) : (
-            <span className={active ? "text-black" : "text-white/60"}>{code}</span>
+            <span className={active ? "text-black" : "text-green-950"}>{code}</span>
           )
           return active ? (
-            <span key={code} aria-current="true" className={className}>{content}</span>
+            <span key={code} aria-current="true" className={className}>
+              {content}
+            </span>
           ) : (
             <Link key={code} href={pathname} locale={target} onClick={() => onSwitch?.()} className={className}>
               {content}
@@ -57,7 +70,8 @@ function LangSwitch({ compact = false, switching = false, onSwitch }: { compact?
 export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolean }) {
   const t = useTranslations("nav")
   const lang = useTranslations("lang")
-  const { theme, toggle } = useTheme()
+  const copy = useTranslations("store")
+  const cart = useTranslations("cart")
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
@@ -79,10 +93,28 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
     return () => window.removeEventListener("open-cart", openCart)
   }, [])
 
+  const orderAction = isMenuPage ? (
+    <button
+      type="button"
+      className="cc-action"
+      onClick={() => {
+        setOpen(false)
+        setCartOpen(true)
+      }}
+    >
+      {cart("title")}
+    </button>
+  ) : (
+    <Link className="cc-action" href="/menu" onClick={() => setOpen(false)}>
+      {copy("orderOnline")}
+    </Link>
+  )
+
   const onHomePage = pathname === "/"
   const links = [
-    { href: onHomePage ? "#meals" : "/menu", label: t("menu") },
-    { href: onHomePage ? "#subscription" : "/#subscription", label: t("pricing") },
+    { href: "/", label: copy("home") },
+    { href: "/menu", label: t("menu") },
+    { href: onHomePage ? "#subscription" : "/#subscription", label: copy("plans") },
     { href: onHomePage ? "#about" : "/#about", label: t("about") },
     { href: onHomePage ? "#contact" : "/#contact", label: t("contact") },
   ]
@@ -90,93 +122,102 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
   return (
     <>
       <motion.nav
-        initial={{ y: -20, opacity: 0 }}
+        initial={false}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-3 transition-all duration-300 ${
-          scrollActive ? `bg-black/70 backdrop-blur-md${showShadowOnScroll ? " shadow-lg shadow-black/20" : ""}` : ""
-        }`}
+        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-green-950/10 bg-white px-3 py-3 text-[#103f2a] lg:px-10 ${scrollActive && showShadowOnScroll ? "shadow-sm" : ""}`}
       >
-      <Link href="/" className="font-playfair text-xl font-bold tracking-tight text-white">
-        CookConnect
-      </Link>
-
-      <div className="hidden items-center gap-4 sm:flex">
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} className="font-nunito text-sm text-white/60 transition-colors hover:text-white">
-            {l.label}
-          </Link>
-        ))}
-        <CartButton onOpen={() => setCartOpen(true)} />
-        <LangSwitch switching={switchingLang} onSwitch={() => setSwitchingLang(true)} />
-        <button
-          onClick={toggle}
-          className="rounded-full p-1.5 text-white/60 transition-colors hover:text-white"
-          aria-label={t("toggleTheme")}
-        >
-          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-        </button>
         <Link
-          href="/login"
-          className="font-nunito rounded-xl bg-white px-5 py-2 text-sm font-semibold text-black transition-all hover:bg-white/90"
+          href="/"
+          className="font-playfair flex items-center gap-2 text-lg font-bold tracking-tight sm:text-xl"
         >
-          {t("signIn")}
+          <Image
+            src="/landingpage/badge.webp"
+            width={44}
+            height={44}
+            className="size-10 rounded-full object-cover"
+            alt=""
+            unoptimized
+          />
+          CookConnect
         </Link>
-      </div>
 
-      <div className="flex items-center gap-2 sm:hidden">
-        <LangSwitch compact switching={switchingLang} onSwitch={() => setSwitchingLang(true)} />
-        <CartButton mobile onOpen={() => setCartOpen(true)} />
-        <button
-          onClick={() => setOpen(!open)}
-          className="rounded-full p-1.5 text-white/60 transition-colors hover:text-white"
-          aria-label={t("toggleMenu")}
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </div>
+        <div className="hidden items-center gap-4 xl:flex">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="font-nunito text-sm text-green-950 transition-colors hover:text-green-700"
+            >
+              {l.label}
+            </Link>
+          ))}
+          <CartButton onOpen={() => setCartOpen(true)} />
+          <LangSwitch switching={switchingLang} onSwitch={() => setSwitchingLang(true)} />
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 top-full overflow-hidden bg-black/90 backdrop-blur-md"
+          <Link
+            href="/login"
+            className="font-nunito rounded-xl bg-white px-5 py-2 text-sm font-semibold text-black transition-all hover:bg-white/90"
           >
-            <div className="flex flex-col gap-1 px-6 py-4">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="font-nunito rounded-lg px-3 py-2 text-sm text-white/60 transition-colors hover:text-white"
-                >
-                  {l.label}
-                </Link>
-              ))}
-              <div className="mt-2 flex items-center gap-3 px-3 py-2">
-                <LangSwitch compact switching={switchingLang} onSwitch={() => { setSwitchingLang(true); setOpen(false) }} />
-                <button
-                  onClick={toggle}
-                  className="rounded-full p-1.5 text-white/60 transition-colors hover:text-white"
-                  aria-label={t("toggleTheme")}
-                >
-                  {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-                </button>
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="font-nunito ml-auto rounded-xl bg-white px-4 py-1.5 text-xs font-semibold text-black transition-all hover:bg-white/90"
-                >
-                  {t("signIn")}
-                </Link>
+            {t("signIn")}
+          </Link>
+          {orderAction}
+        </div>
+
+        <div className="flex items-center gap-1 xl:hidden">
+          <CartButton mobile onOpen={() => setCartOpen(true)} />
+          <button
+            onClick={() => setOpen(!open)}
+            className="rounded-full p-1.5 text-green-950 transition-colors hover:text-green-700"
+            aria-label={t("toggleMenu")}
+          >
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="absolute inset-x-0 top-full overflow-hidden bg-white shadow-lg backdrop-blur-md"
+            >
+              <div className="flex flex-col gap-1 px-6 py-4">
+                {links.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    className="font-nunito rounded-lg px-3 py-2 text-sm text-green-950 transition-colors hover:text-green-700"
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+                <div className="mt-2 flex flex-wrap items-center gap-3 px-3 py-2">
+                  <LangSwitch
+                    compact
+                    switching={switchingLang}
+                    onSwitch={() => {
+                      setSwitchingLang(true)
+                      setOpen(false)
+                    }}
+                  />
+
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="font-nunito ml-auto rounded-xl bg-white px-4 py-1.5 text-xs font-semibold text-black transition-all hover:bg-white/90"
+                  >
+                    {t("signIn")}
+                  </Link>
+                  {orderAction}
+                </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.nav>
 
       <CartDialog open={cartOpen} onClose={() => setCartOpen(false)} />

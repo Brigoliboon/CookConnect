@@ -138,6 +138,13 @@ const catValues: Record<string, string> = {
   drinks: "drinks",
 }
 
+function gallerySize(width: number) {
+  if (width < 640) return 1
+  if (width < 900) return 2
+  if (width < 1152) return 3
+  return 4
+}
+
 export function FeaturedMeals() {
   const t = useTranslations("featured")
   const locale = useLocale()
@@ -154,17 +161,16 @@ export function FeaturedMeals() {
   )
 
   return (
-    <section id="meals" className="relative overflow-hidden bg-[#aa9a88]">
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/90 to-black/100" />
+    <section id="meals" className="relative mx-auto mt-12 max-w-6xl overflow-hidden rounded-3xl bg-[#f7fbf6]">
 
-      <div className="relative z-10 mx-auto flex m-20 flex-col justify-center px-20 max-sm:px-4">
+      <div className="relative z-10 mx-auto flex flex-col justify-center px-8 py-10 max-sm:px-4">
         <motion.p
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-60px" }}
           variants={fadeUp}
           custom={0}
-          className="font-nunito text-[11px] font-semibold uppercase tracking-[0.3em] text-white/50"
+          className="font-nunito text-[11px] font-semibold uppercase tracking-[0.3em] text-green-950"
         >
           {t("eyebrow")}
         </motion.p>
@@ -175,7 +181,7 @@ export function FeaturedMeals() {
           viewport={{ once: true, margin: "-60px" }}
           variants={fadeUp}
           custom={1}
-          className="font-playfair mt-4 text-4xl font-medium leading-tight text-white sm:text-5xl max-sm:text-3xl"
+          className="font-playfair mt-4 text-4xl font-medium leading-tight text-green-950 sm:text-5xl max-sm:text-3xl"
         >
           {t("title")}
         </motion.h2>
@@ -186,7 +192,7 @@ export function FeaturedMeals() {
           viewport={{ once: true, margin: "-60px" }}
           variants={fadeUp}
           custom={2}
-          className="font-nunito mt-3 text-sm font-light text-white/55 max-sm:text-xs"
+          className="font-nunito mt-3 text-sm font-light text-green-950 max-sm:text-xs"
         >
           {t("disclaimer")}
         </motion.p>
@@ -201,7 +207,7 @@ export function FeaturedMeals() {
         >
           <Link
             href="/menu"
-            className="font-nunito inline-flex items-center gap-2 border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white hover:text-neutral-900"
+            className="font-nunito inline-flex items-center gap-2 border border-green-900/20 bg-white px-4 py-2 text-xs font-semibold text-green-950 transition-colors hover:bg-white hover:text-neutral-900"
           >
             {t("viewMenu")}
             <ArrowRight size={15} />
@@ -209,16 +215,17 @@ export function FeaturedMeals() {
         </motion.div>
 
         {/* Gallery */}
-        <PremiumGallery key={activeValue} className=" h-[340px] md:h-[412px] mt-5 w-full max-sm:mt-4" itemScale={1}>
+        <PremiumGallery key={activeValue} getItemsPerPage={gallerySize} className="mt-5 w-full max-sm:mt-4" itemScale={1}>
           {isLoading ? (
             <div className="flex h-full w-full items-center justify-center">
-              <div className="size-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              <div className="size-8 animate-spin rounded-full border-2 border-green-900/20 border-t-white" />
             </div>
           ) : filtered.length > 0 ? (
             filtered.map((item) => (
               <MealCard
                 key={item.id}
                 {...item}
+                width="w-60 max-sm:w-56"
                 scale={1}
                 name={translateContent(item.name, locale)}
                 description={translateContent(item.description, locale)}
@@ -235,7 +242,7 @@ export function FeaturedMeals() {
             ))
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              <p className="font-nunito text-sm text-white/50">{t("emptyState")}</p>
+              <p className="font-nunito text-sm text-green-950">{t("emptyState")}</p>
             </div>
           )}
         </PremiumGallery>
@@ -247,7 +254,7 @@ export function FeaturedMeals() {
             whileInView="visible"
             viewport={{ once: true, margin: "-60px" }}
             variants={fadeUp}
-            className="font-nunito text-2xl font-medium leading-tight text-white max-sm:text-xl"
+            className="font-nunito text-2xl font-medium leading-tight text-green-950 max-sm:text-xl"
           >
             {t("navHeading")}
           </motion.p>
@@ -266,8 +273,8 @@ export function FeaturedMeals() {
                 transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
                 className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 backdrop-blur-sm transition-all max-sm:gap-1.5 max-sm:px-3 max-sm:py-1.5 max-sm:snap-center ${
                   activeCategory === cat.id
-                    ? "border-white bg-white/10 text-white"
-                    : "border-white/10 bg-white/10 text-white hover:bg-white/20"
+                    ? "border-green-900 bg-green-100 text-green-950"
+                    : "border-green-900/20 bg-white text-green-950 hover:bg-green-100"
                 }`}
               >
                 <Image src={cat.image} alt={t(`cats.${cat.id}`)} width={32} height={32} unoptimized loading="lazy" decoding="async" className="size-8 rounded-full object-cover max-sm:size-6" />
@@ -292,8 +299,8 @@ export function FeaturedMeals() {
                     }}
                     className={`font-nunito shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors max-sm:snap-center ${
                       activeSub === sub
-                        ? "border-white bg-white/20 text-white"
-                        : "border-white/10 bg-white/5 text-white/70 hover:bg-white/15 hover:text-white"
+                        ? "border-green-900/20 bg-green-100 text-green-950"
+                        : "border-green-900/20 bg-white/5 text-green-950 hover:bg-white/15 hover:text-green-950"
                     }`}
                   >
                     {t(`subs.${sub}`)}
