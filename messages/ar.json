@@ -255,6 +255,17 @@
     "next": "التالي"
   },
   "meals": {
+    "addMeal": "أضف {name} إلى الطلب",
+    "chooseServing": "اختر حجم وجبة {name}",
+    "closeDetails": "إغلاق تفاصيل الوجبة",
+    "nutrition": "القيمة الغذائية",
+    "nutritionSource": "البيانات الغذائية من FatSecret",
+    "proteinLabel": "بروتين",
+    "carbsLabel": "كربوهيدرات",
+    "fatLabel": "دهون",
+    "fiberLabel": "ألياف",
+    "sugarLabel": "سكر",
+    "sodiumLabel": "صوديوم",
     "added": "تمت الإضافة إلى الطلب",
     "add": "أضف إلى الطلب",
     "servingAria": "اختر حجم الوجبة",

@@ -164,6 +164,8 @@ Boon confirmed 2026-11-24: v1 is pick-one and required only; the order snapshot 
 
 ## Progress log
 
+- 2026-12-16 (Asia/Manila) — FR-1–3 and FR-6–8. Simplified grid and list cards on the menu and category pages. Added localized meal details and serving selection before the existing modifier and cart flow. Next Image generates the small card sizes from existing assets without a storage backfill.
+
 - 2026-12-16 (Asia/Manila) — FR-1–3 and FR-6–8. Reused the menu interface across all ten category pages, added meal-to-cart feedback with reduced-motion support, and corrected responsive campaign image sizes. Primary ordering links now use the website. WhatsApp remains available in Contact and the footer. Tested both languages with sample data, including category metadata, modifier confirmation and cancellation, and cart destinations.
 
 - 2026-12-16 (Asia/Manila): Public landing and menu redesign (FR-1–3, FR-6–8, FR-12, FR-51). Added bilingual reviews, updated plan links and introduced grid/list browsing with a shared cart summary. Retained localized headings and category URLs. Development checks used sample recipe responses. Live checkout, email, production SEO and the Google Fonts build remain unverified.

@@ -255,6 +255,17 @@
     "next": "Next"
   },
   "meals": {
+    "addMeal": "Add {name} to order",
+    "chooseServing": "Choose a serving for {name}",
+    "closeDetails": "Close meal details",
+    "nutrition": "Nutrition",
+    "nutritionSource": "Nutrition data from FatSecret",
+    "proteinLabel": "Protein",
+    "carbsLabel": "Carbs",
+    "fatLabel": "Fat",
+    "fiberLabel": "Fiber",
+    "sugarLabel": "Sugar",
+    "sodiumLabel": "Sodium",
     "added": "Added to Order",
     "add": "Add to Order",
     "servingAria": "Select serving size",

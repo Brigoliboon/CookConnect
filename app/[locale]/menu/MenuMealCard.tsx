@@ -1,66 +1,67 @@
 "use client"
 
-import { useState } from "react"
-import { Flame, Beef, Wheat, ChevronDown, ShoppingCart, Check } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import Image, { getImageProps } from "next/image"
+import { Check, Plus, Utensils } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { imageSrcSet, imageVariant } from "@/lib/images"
+import { imageVariant } from "@/lib/images"
 import { flyMealToCart } from "@/components/landing/mealToCart"
 import { useAddMealToCart } from "@/components/modifiers/ModifierPickerProvider"
 import { useModifierPrefetch } from "@/hooks/useModifierPrefetch"
 import type { MenuItem } from "./MenuClient"
+import MenuMealDetails from "./MenuMealDetails"
 
 export type MenuCardVariant = "list" | "compact"
 
-/** Meal awaiting a side selection in the mobile addon sheet. */
-export interface AddonTargetState {
-  recipeId: string
-  /** Serving-aware cart name, e.g. "Chicken Bowl (Large)". */
-  name: string
-  price: number
-  image: string
-}
-
-const LIST_GRID = "flex flex-col gap-4"
-const COMPACT_GRID = "grid grid-cols-2 gap-3 md:grid-cols-3"
-
 export function menuCardGridClass(variant: MenuCardVariant) {
-  return variant === "compact" ? COMPACT_GRID : LIST_GRID
+  return variant === "compact" ? "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4" : "flex flex-col gap-3"
 }
 
-export function MenuCardsSkeleton({ variant = "list" }: { variant?: MenuCardVariant }) {
+const cardClass = "relative flex min-w-0 overflow-hidden rounded-2xl border border-[#e2e8e2] bg-white shadow-xs"
+const gridPhoto = "aspect-[1.13] w-full sm:aspect-[1.34]"
+const listPhoto = "w-24 min-h-24 shrink-0"
+
+export function MenuCardsSkeleton({ variant }: { variant: MenuCardVariant }) {
   const compact = variant === "compact"
   return (
     <div className={menuCardGridClass(variant)} aria-hidden="true">
-      {Array.from({ length: compact ? 8 : 6 }).map((_, index) => (
-        <div
-          key={index}
-          className={`flex overflow-hidden rounded-2xl border border-neutral-100 bg-white ${
-            compact ? "flex-col" : ""
-          }`}
-        >
-          <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3 sm:p-4">
-            <div className="h-4 w-2/3 animate-pulse rounded bg-neutral-100" />
-            <div className="h-2.5 w-full animate-pulse rounded bg-neutral-100" />
-            <div className="h-2.5 w-4/5 animate-pulse rounded bg-neutral-100" />
-            <div className="flex gap-2 pt-3">
-              <div className="h-3 w-12 animate-pulse rounded bg-neutral-100" />
-              <div className="h-3 w-12 animate-pulse rounded bg-neutral-100" />
-            </div>
-            <div className="mt-auto flex items-center justify-between pt-3">
-              <div className="h-4 w-16 animate-pulse rounded bg-neutral-100" />
-              <div className="h-8 w-24 animate-pulse rounded bg-neutral-100" />
-            </div>
+      {Array.from({ length: compact ? 9 : 6 }, (_, index) => (
+        <div key={index} className={`${cardClass} motion-safe:animate-pulse ${compact ? "flex-col" : ""}`}>
+          <div className={`bg-green-950/5 ${compact ? gridPhoto : listPhoto}`} />
+          <div className="flex flex-1 flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
+            <div className="h-4 w-3/4 rounded bg-neutral-100" />
+            <div className="h-4 w-16 rounded bg-neutral-100" />
+            <div className="size-10 rounded-full bg-neutral-100" />
           </div>
-          <div
-            className={`m-3 h-24 w-24 shrink-0 animate-pulse self-center rounded-xl bg-neutral-100 sm:m-4 sm:h-28 sm:w-28 ${
-              compact
-                ? "order-first m-0 aspect-[4/3] h-auto w-full self-auto rounded-none sm:m-0 sm:h-auto sm:w-full"
-                : ""
-            }`}
-          />
         </div>
       ))}
     </div>
+  )
+}
+
+function MealPhoto({ src, alt, compact }: { src: string; alt: string; compact: boolean }) {
+  const [failed, setFailed] = useState(false)
+  if (failed || !src || src.startsWith("/placeholder/") || src === "/drink_sample.svg") {
+    return <Utensils aria-hidden className="size-10 text-green-900/40" />
+  }
+
+  // Use a real storage variant as the optimizer input. Fixed slots cap downloads at 2x.
+  const photo = { src: imageVariant(src, 600), quality: 70 }
+  const width = compact ? 192 : 96
+  const mobile = compact && getImageProps({ ...photo, alt, width: 144, height: 144 }).props.srcSet
+  return (
+    <picture className="absolute inset-[4%] flex items-center justify-center">
+      {mobile && <source media="(max-width: 430px)" srcSet={mobile} />}
+      <Image
+        {...photo}
+        alt={alt}
+        width={width}
+        height={width}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="h-full w-full max-w-48 object-contain drop-shadow-md motion-safe:transition-transform motion-safe:group-hover:scale-105"
+      />
+    </picture>
   )
 }
 
@@ -68,169 +69,106 @@ export function MenuMealCard({
   item,
   name,
   description,
-  variant = "list",
-  onClick,
+  variant,
 }: {
   item: MenuItem
   name: string
   description: string
-  variant?: MenuCardVariant
-  onClick: () => void
+  variant: MenuCardVariant
 }) {
-  const mt = useTranslations("meals")
+  const t = useTranslations("meals")
   const addMealToCart = useAddMealToCart()
-  const { elementRef, prefetch } = useModifierPrefetch<HTMLElement>(item.id, Boolean(item.has_modifiers))
-  const [servingIndex, setServingIndex] = useState(0)
-  const [servingOpen, setServingOpen] = useState(false)
+  const { elementRef, prefetch } = useModifierPrefetch<HTMLElement>(item.id, item.has_modifiers)
+  const addButton = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
   const [added, setAdded] = useState(false)
-
-  const { servings } = item
-  const activeServing = servings.length > 0 ? servings[Math.min(servingIndex, servings.length - 1)] : null
-  const displayPrice = activeServing?.price ?? item.price
-  const displayCalories = activeServing?.calories ?? item.calories
-  const displayProtein = activeServing?.nutrition?.protein_g ?? item.protein
-  const displayCarbs = activeServing?.nutrition?.carbs_g ?? item.carbs
-  const imgSrc = item.image || "/placeholder/empty_plate.svg"
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const compact = variant === "compact"
+  const multiple = item.servings.length > 1
 
-  async function handleAdd(button: HTMLButtonElement) {
-    const key = activeServing
-      ? `${name} (${activeServing.name ?? mt("servingFallback", { index: servingIndex + 1 })})`
-      : name
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    [],
+  )
 
+  async function add(index: number) {
+    setOpen(false)
+    const serving = item.servings[index]
     const addedOk = await addMealToCart({
       recipeId: item.id,
-      name: key,
-      price: displayPrice,
-      image: imgSrc,
+      name: serving ? `${name} (${serving.name ?? t("servingFallback", { index: index + 1 })})` : name,
+      price: serving?.price ?? item.price,
+      image: item.image,
       hasModifiers: item.has_modifiers,
       hasAddons: item.has_addons,
     })
-    if (!addedOk) return
-    flyMealToCart(elementRef.current, button)
+    if (!addedOk || !addButton.current) return
+    flyMealToCart(elementRef.current, addButton.current)
     setAdded(true)
-    setTimeout(() => setAdded(false), 1500)
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => setAdded(false), 1500)
   }
 
   return (
-    <article
-      ref={elementRef}
-      onClick={onClick}
-      onMouseEnter={prefetch}
-      onTouchStart={prefetch}
-      className={`group flex min-w-0 cursor-pointer shadow-sm rounded-2xl border border-neutral-200 bg-white transition-colors hover:border-neutral-300 hover:shadow-sm ${
-        compact ? "flex-col" : ""
-      }`}
-    >
-      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
-        <div className="min-w-0">
-          <h3 className="font-nunito break-words text-base font-bold leading-tight text-neutral-900" title={name}>
-            <button type="button" className="text-start" onClick={event => { event.stopPropagation(); onClick() }}>{name}</button>
-          </h3>
-          {description && (
-            <p className="font-nunito mt-1 line-clamp-2 text-xs text-neutral-500">{description}</p>
-          )}
+    <>
+      <article
+        ref={elementRef}
+        onMouseEnter={prefetch}
+        onTouchStart={prefetch}
+        className={`${cardClass} group font-nunito hover:shadow-md ${compact ? "flex-col" : ""}`}
+      >
+        <div
+          className={`relative grid place-items-center bg-radial-[at_32%_18%] from-[#fafbf6] to-[#ebf2e8] group-[&:nth-child(4n+2)]:to-[#f4eee3] group-[&:nth-child(4n+3)]:to-[#f4eee3] ${compact ? gridPhoto : listPhoto}`}
+        >
+          <MealPhoto key={item.image} src={item.image} alt={name} compact={compact} />
         </div>
-
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-neutral-500">
-          <span className="flex items-center gap-1 text-sm font-bold text-neutral-900">
-            <Flame size={15} strokeWidth={2.5} className="text-orange-500" />
-            {displayCalories}
-          </span>
-          <span className="flex items-center gap-0.5">
-            <Beef size={11} className="text-macro-protein" />
-            {displayProtein.toFixed(0)}g
-          </span>
-          <span className="flex items-center gap-0.5">
-            <Wheat size={11} className="text-macro-carbs" />
-            {displayCarbs.toFixed(0)}g
-          </span>
-          <span>{mt("fats", {value: (activeServing?.nutrition?.fats_g ?? item.fats).toFixed(0)})}</span>
-        </div>
-
-        {servings.length > 1 && (
-          <div className="relative mt-2">
+        <div
+          className={`grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-1 gap-y-1 p-3 sm:p-4 ${compact ? "max-sm:grid-rows-[1fr_auto]" : ""}`}
+        >
+          <h3
+            className={`text-[15px] font-extrabold leading-tight text-[#162e22] sm:text-lg rtl:leading-normal ${compact ? "max-sm:col-span-2 sm:self-end" : "self-end"}`}
+          >
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); setServingOpen(!servingOpen) }}
-              className="flex w-full items-center justify-between rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs text-neutral-600 transition-colors hover:border-neutral-300"
+              aria-haspopup="dialog"
+              onClick={() => setOpen(true)}
+              className="cursor-pointer text-start [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset"
             >
-              <span className="truncate">{activeServing?.name ?? mt("servingFallback", { index: servingIndex + 1 })}</span>
-              <ChevronDown size={12} className={`shrink-0 transition-transform ${servingOpen ? "rotate-180" : ""}`} />
+              {name}
             </button>
-            {servingOpen && (
-              <div className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-md">
-                {servings.map((serving, index) => (
-                  <button
-                    key={serving.id ?? index}
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); setServingIndex(index); setServingOpen(false) }}
-                    className={`flex w-full items-center justify-between px-2.5 py-2 text-xs transition-colors hover:bg-neutral-50 ${
-                      index === servingIndex ? "bg-neutral-50 font-semibold text-brand-900" : "text-neutral-600"
-                    }`}
-                  >
-                    <span className="truncate">{serving.name ?? mt("servingFallback", { index: index + 1 })}</span>
-                    {serving.price != null && (
-                      <span className="ml-2 flex shrink-0 items-center gap-1">
-                        <bdi dir="ltr">AED {serving.price.toFixed(2)}</bdi>
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
-          <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-brand-900">
-            <bdi dir="ltr">AED {displayPrice.toFixed(2)}</bdi>
-          </span>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); handleAdd(e.currentTarget) }}
-            className={`flex grow items-center justify-center gap-1.5 rounded-full px-2 py-3 text-xs font-semibold transition-all motion-safe:active:scale-95 ${
-              added
-                ? "bg-emerald-50 text-emerald-600"
-                : "bg-[#10774b] text-white hover:bg-green-950"
-            }`}
+          </h3>
+          <bdi
+            dir="ltr"
+            className={`justify-self-start text-sm font-extrabold text-[#10774b] sm:text-base ${compact ? "max-sm:self-center" : ""}`}
           >
-            {added ? (
-              <>
-                <Check size={13} />
-                {mt("added")}
-              </>
-            ) : (
-              <>
-                <ShoppingCart size={13} />
-                {mt("add")}
-              </>
-            )}
+            <small className="font-bold">AED</small> {item.price.toFixed(2)}
+          </bdi>
+          <button
+            ref={addButton}
+            type="button"
+            aria-label={multiple ? t("chooseServing", { name }) : t("addMeal", { name })}
+            aria-haspopup={multiple || item.has_modifiers ? "dialog" : undefined}
+            onClick={() => (multiple ? setOpen(true) : add(0))}
+            className={`relative col-start-2 grid size-11 cursor-pointer place-items-center self-center rounded-full bg-[#10774b] text-white hover:bg-green-950 motion-safe:active:scale-95 ${compact ? "row-start-2 sm:row-span-2 sm:row-start-1" : "row-span-2 row-start-1"}`}
+          >
+            {added ? <Check aria-hidden size={21} /> : <Plus aria-hidden size={21} />}
+            <span className="sr-only" role="status">
+              {added ? t("added") : ""}
+            </span>
           </button>
         </div>
-      </div>
-
-      <div
-        className={`relative m-3 h-24 w-24 shrink-0 self-center overflow-hidden rounded-xl bg-neutral-100 sm:m-4 sm:h-28 sm:w-28 ${
-          compact
-            ? "order-first m-0 aspect-[4/3] h-auto w-full self-auto rounded-none sm:m-0 sm:h-auto sm:w-full"
-            : ""
-        }`}
-      >
-        <img
-          src={imageVariant(imgSrc, 600)}
-          srcSet={imageSrcSet(imgSrc, [96, 600])}
-          sizes={
-            compact
-              ? "(max-width: 767px) 48vw, (max-width: 1024px) 50vw, 25vw"
-              : "(max-width: 640px) 96px, 112px"
-          }
-          alt={name}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-contain object-center transition-transform duration-300 group-hover:scale-105"
+      </article>
+      {open && (
+        <MenuMealDetails
+          item={item}
+          name={name}
+          description={description}
+          onAdd={add}
+          onClose={() => setOpen(false)}
         />
-      </div>
-    </article>
+      )}
+    </>
   )
 }

@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef, useMemo, Suspense } from "react"
-import dynamic from "next/dynamic"
 import Image from "next/image"
 import useSWRInfinite from "swr/infinite"
 import { motion } from "framer-motion"
@@ -12,19 +11,12 @@ import { translateContent } from "@/constants/translations"
 import { OrderSummary } from "./OrderSummary"
 import { Nav } from "@/components/landing/Nav"
 import { Footer } from "@/components/landing/Footer"
-import { toDialogMeal } from "@/lib/meal-detail"
-import type { MenuItem as DialogMeal } from "@/constants"
 import { MenuCardsSkeleton, MenuMealCard, menuCardGridClass } from "./MenuMealCard"
 import { decodeRecipeIds } from "@/utils/catalogShare"
 import { fetchRecipeList, recipeListUrl, type RecipeListResponse } from "@/hooks/useRecipes"
 import { getCart, setCart } from "@/utils/cart"
 import type { MealServingOption } from "@/constants"
 import { categories, catValues, subValues } from "./menu-categories"
-
-const MealDetailDialog = dynamic(
-  () => import("@/components/ui/MealDetailDialog").then((mod) => mod.MealDetailDialog),
-  { ssr: false },
-)
 
 const PAGE_SIZE = 24
 
@@ -151,7 +143,6 @@ function CatalogContent({
   const [search, setSearch] = useState("")
   const [searchInput, setSearchInput] = useState("")
   const [sort, setSort] = useState("default")
-  const [selected, setSelected] = useState<DialogMeal | null>(null)
   const [isSwitching, setIsSwitching] = useState(false)
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false)
   const sortDropdownRef = useRef<HTMLDivElement | null>(null)
@@ -574,15 +565,6 @@ function CatalogContent({
                           variant={cardVariant}
                           name={translateContent(item.name, locale)}
                           description={translateContent(item.description, locale)}
-                          onClick={() =>
-                            setSelected(
-                              toDialogMeal({
-                                ...item,
-                                name: translateContent(item.name, locale),
-                                description: translateContent(item.description, locale),
-                              }),
-                            )
-                          }
                         />
                       ))}
                     </div>
@@ -646,8 +628,6 @@ function CatalogContent({
           <ArrowUp size={18} />
         </button>
       )}
-
-      {selected && <MealDetailDialog item={selected} onClose={() => setSelected(null)} />}
 
       <Footer />
     </>

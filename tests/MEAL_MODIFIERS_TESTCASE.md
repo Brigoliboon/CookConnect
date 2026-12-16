@@ -97,7 +97,10 @@ Groups may be sides or non-recipe choices such as spice level; option `recipe_id
 - [ ] **C9** On mobile, the old `/api/recipe-addons` request runs only when `has_addons` is true, and the response is cached
 - [ ] **C10** On the landing page, menu and category pages, cancelling a picker leaves the cart unchanged and triggers no flight. Confirming adds one item immediately and sends its photo to the visible cart.
 - [ ] **C11** In English and Arabic, check the desktop order panel, mobile order bar on the first add, and homepage cart. A repeated add with identical options updates the same line. Different options highlight the corresponding separate line.
-- [ ] **C12** With reduced motion enabled, the count and Added label update without the flight, bounce or row flash.
+- [ ] **C12** With reduced motion enabled, the count and add confirmation update without the flight, bounce or row flash.
+- [ ] **C13** On `/menu` and `/menu/meals`, check grid and list in both languages. Each card shows only the photo or fallback, meal name, AED price and plus button. Opening the name or photo shows the description and available nutrition. Escape returns to the same scroll position.
+- [ ] **C14** A single serving skips the serving picker. For multiple servings, select a non-default size and check the calories, price and cart line. With a required modifier, cancelling leaves the cart unchanged. Confirming adds the surcharge to the selected serving exactly once.
+- [ ] **C15** With a cold cache, inspect the image requests for menu photos. At 390px and 2× density the grid should request 288px. At 1440px and 1× it should request 192px. List thumbnails use 96px and 192px candidates.
 
 ## O — Order display
 

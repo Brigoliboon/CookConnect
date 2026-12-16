@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [70, 75],
+    // Include the menu's 144px and 192px slots and their 2x candidates.
+    imageSizes: [32, 48, 64, 96, 128, 144, 192, 256, 288, 384],
     minimumCacheTTL: 2678400,
     remotePatterns: [
       {
