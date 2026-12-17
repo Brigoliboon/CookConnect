@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { X } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import type { MenuItem } from "./MenuClient"
 
 interface Props {
@@ -17,21 +17,30 @@ interface Props {
 // Keep the menu picker independent of the employee barcode and sticker tools.
 export default function MenuMealDetails({ item, name, description, showDetails, onAdd, onClose }: Props) {
   const t = useTranslations("meals")
+  const format = useFormatter()
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const [index, setIndex] = useState(0)
   const serving = item.servings[index]
   const nutrition = serving?.nutrition
-  const calories = serving ? serving.calories : item.calories
+  function formatNutritionValue(value: number | null | undefined, unit: "g" | "mg" | "Cal") {
+    if (value == null || !Number.isFinite(value) || value < 0) return null
+    return format.number(Math.abs(value), { maximumFractionDigits: unit === "g" ? 1 : 0 })
+  }
+
+  const calories = formatNutritionValue(serving ? serving.calories : item.calories, "Cal")
   const price = serving?.price ?? item.price
-  const nutrients = [
+  const nutrients = ([
     [t("proteinLabel"), nutrition?.protein_g, "g"],
     [t("carbsLabel"), nutrition?.carbs_g, "g"],
     [t("fatLabel"), nutrition?.fats_g, "g"],
     [t("fiberLabel"), nutrition?.fiber_g, "g"],
     [t("sugarLabel"), nutrition?.sugar_g, "g"],
     [t("sodiumLabel"), nutrition?.sodium_mg, "mg"],
-  ] as const
+  ] as const).flatMap(([label, value, unit]) => {
+    const formatted = formatNutritionValue(value, unit)
+    return formatted == null ? [] : [{ label, value: formatted, unit }]
+  })
 
   useEffect(() => {
     const node = dialog.current
@@ -96,26 +105,23 @@ export default function MenuMealDetails({ item, name, description, showDetails, 
               ))}
             </fieldset>
           )}
-          {showDetails && (calories != null || nutrients.some(([, value]) => value != null)) && (
+          {showDetails && (calories != null || nutrients.length > 0) && (
             <section>
               <div className="mb-2 flex justify-between font-bold">
                 <h3>{t("nutrition")}</h3>
-                {calories != null && <span>{t("calories", { value: calories })}</span>}
+                {calories != null && <span className="whitespace-nowrap">{t("calories", { value: calories })}</span>}
               </div>
-              <dl className="grid grid-cols-3 gap-2 text-sm">
-                {nutrients.map(
-                  ([label, value, unit]) =>
-                    value != null && (
-                      <div key={label} className="rounded-xl bg-neutral-50 p-2">
-                        <dt className="text-xs text-neutral-600">{label}</dt>
-                        <dd className="font-bold">
-                          <bdi dir="ltr">
-                            {value} {unit}
-                          </bdi>
-                        </dd>
-                      </div>
-                    ),
-                )}
+              <dl className="grid grid-cols-[repeat(auto-fit,minmax(max(6rem,30%),1fr))] gap-2 text-sm">
+                {nutrients.map(({ label, value, unit }) => (
+                  <div key={label} className="rounded-xl bg-neutral-50 p-2">
+                    <dt className="text-xs text-neutral-600">{label}</dt>
+                    <dd className="whitespace-nowrap font-bold">
+                      <bdi dir="ltr">
+                        {value} {unit}
+                      </bdi>
+                    </dd>
+                  </div>
+                ))}
               </dl>
               <a
                 className="mt-3 block text-xs text-neutral-500 underline"

@@ -164,6 +164,8 @@ Boon confirmed 2026-11-24: v1 is pick-one and required only; the order snapshot 
 
 ## Progress log
 
+- 2026-12-17 (Asia/Manila) — FR-6. The meal details dialog validates nutrition values and rounds grams to one decimal place at most. Calories and sodium display as whole numbers. The layout keeps each number and unit together on narrow screens.
+
 - 2026-12-17 (Asia/Manila) — FR-1–3 and FR-6–8. Removed the duplicate meal row below the hero. Curated Plates now shares the hero's showcase request and the menu's compact direct-order cards. Category controls sit above the grid in both languages.
 
 - 2026-12-17 (Asia/Manila) — FR-6–8. Menu card taps now start ordering. Only the info button opens nutrition and descriptions. Serving selection and required modifiers still run before adding to cart.
