@@ -48,6 +48,8 @@ Checked in Chromium with English and Arabic fixtures on desktop and mobile.
 - [x] **H4** Select Meals above the cards. Show more reveals the next four items or the remaining items. Change subcategories, check an empty result, then switch to Drinks and back. Meals resets to Beef and the first four cards.
 - [x] **H5** Choose a serving and verify its price in the cart. Cancel a modifier selection and verify the cart stays unchanged.
 - [x] **H6** Return a null recipe for every showcase category. Verify the hero omits its dish badge and Curated Plates loads Meals with Beef selected.
+- [x] **H7** Open meal details with 14.09999999999999 g fat, 0.600000000000001 g sugar, 1538.9 mg sodium and 558.00001 calories. Verify localized equivalents of 14.1 g, 0.6 g, 1,539 mg and 558 Cal. Each amount and unit fits on one line.
+- [x] **H8** Check that zero remains visible, whole grams have no trailing decimal and invalid or missing values disappear. The entire nutrition section disappears when no valid values remain.
 
 ## D — Data prerequisite (known, non-blocking)
 
