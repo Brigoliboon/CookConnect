@@ -46,7 +46,7 @@ function LangSwitch({
         {(["EN", "AR"] as const).map((code, i) => {
           const target = i === 0 ? "en" : "ar"
           const active = currentIndex === i
-          const className = `relative z-10 inline-block py-1 text-center text-[11px] font-bold tracking-wider transition-colors ${compact ? "w-9" : "w-11"}`
+          const className = `relative z-10 inline-block text-center text-[11px] font-bold tracking-wider transition-colors ${compact ? "w-10 py-2" : "w-11 py-1"}`
           const content = switching ? (
             <span className="mx-auto block size-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
           ) : (
@@ -135,11 +135,11 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
             src="/landingpage/badge.webp"
             width={44}
             height={44}
-            className="size-10 rounded-full object-cover"
+            className="size-10 rounded-full object-cover max-[350px]:size-8"
             alt=""
             unoptimized
           />
-          CookConnect
+          <span className="max-[350px]:text-sm">CookConnect</span>
         </Link>
 
         <div className="hidden items-center gap-4 xl:flex">
@@ -164,7 +164,15 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
           {orderAction}
         </div>
 
-        <div className="flex items-center gap-1 xl:hidden">
+        <div className="flex shrink-0 items-center gap-1 xl:hidden">
+          <LangSwitch
+            compact
+            switching={switchingLang}
+            onSwitch={() => {
+              setSwitchingLang(true)
+              setOpen(false)
+            }}
+          />
           <CartButton mobile onOpen={() => setCartOpen(true)} />
           <button
             onClick={() => setOpen(!open)}
@@ -196,15 +204,6 @@ export function Nav({ showShadowOnScroll = true }: { showShadowOnScroll?: boolea
                   </Link>
                 ))}
                 <div className="mt-2 flex flex-wrap items-center gap-3 px-3 py-2">
-                  <LangSwitch
-                    compact
-                    switching={switchingLang}
-                    onSwitch={() => {
-                      setSwitchingLang(true)
-                      setOpen(false)
-                    }}
-                  />
-
                   <Link
                     href="/login"
                     onClick={() => setOpen(false)}

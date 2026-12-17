@@ -104,17 +104,9 @@ export function FeaturedMeals() {
       <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#10774b] rtl:tracking-normal">
         {t("eyebrow")}
       </p>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="curated-plates" className="font-playfair text-3xl font-semibold leading-tight sm:text-5xl">
-          {t("title")}
-        </h2>
-        <Link
-          href="/menu"
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#10774b] hover:underline"
-        >
-          {t("viewMenu")} <ArrowRight aria-hidden size={16} className="rtl:rotate-180" />
-        </Link>
-      </div>
+      <h2 id="curated-plates" className="mt-2 font-playfair text-3xl font-semibold leading-tight sm:text-5xl">
+        {t("title")}
+      </h2>
       <p className="mt-2 text-xs text-[#52645c] sm:text-sm">{t("disclaimer")}</p>
 
       <div className="my-5 flex gap-2 lg:flex-col lg:gap-4">
@@ -178,6 +170,12 @@ export function FeaturedMeals() {
           {t("showMore")} <ChevronDown aria-hidden size={16} />
         </button>
       )}
+      <Link
+        href="/menu"
+        className="mx-auto mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#10774b] bg-white px-6 text-sm font-bold text-[#10774b] hover:bg-green-50 sm:w-fit"
+      >
+        {t("viewMenu")} <ArrowRight aria-hidden size={16} className="rtl:rotate-180" />
+      </Link>
     </section>
   )
 }
