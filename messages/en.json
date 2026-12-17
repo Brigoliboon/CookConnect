@@ -57,7 +57,9 @@
     "title": "Curated Plates",
     "disclaimer": "The image shown is for presentation only — the actual dish may vary from what is displayed.",
     "emptyState": "Nothing here yet — coming soon.",
-    "navHeading": "Want something else?",
+    "bestSellers": "Best sellers",
+    "subcategory": "Subcategory",
+    "showMore": "Show more",
     "cats": {
       "all": "All",
       "meals": "Meals",

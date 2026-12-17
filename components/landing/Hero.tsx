@@ -5,7 +5,6 @@ import { Link } from "@/i18n/navigation"
 import Image from "next/image"
 import { Leaf, CalendarDays, Bike, HeartPulse, ArrowRight } from "lucide-react"
 import { useLocale } from "next-intl"
-import { MealCard } from "@/components/landing/MealCard"
 import { useShowcase } from "@/hooks/useShowcase"
 import { toMenuItem } from "@/lib/menu-map"
 
@@ -14,10 +13,8 @@ export function Hero() {
   const locale = useLocale()
   const { data } = useShowcase()
 
-  const translated = (data?.data ?? []).flatMap((entry) =>
-    entry.recipe ? [toMenuItem(entry.recipe, locale)] : [],
-  )
-
+  const recipe = data?.data.find((entry) => entry.recipe)?.recipe
+  const pick = recipe && toMenuItem(recipe, locale)
   const copy = useTranslations("store")
   const benefits = [
     [Leaf, "ingredients", "quality"],
@@ -71,13 +68,13 @@ export function Hero() {
             <Leaf size={15} />
             {copy("fresh")}
           </span>
-          {translated[0] && (
+          {pick && (
             <Link
-              href="#sellers"
+              href="#meals"
               className="absolute -start-[10%] bottom-2 max-w-full rounded-2xl bg-white p-4 font-bold shadow-lg"
             >
-              <span className="block text-xs uppercase tracking-wider text-[#10774b]">{translated[0].name}</span>
-              <bdi dir="ltr">AED {(translated[0].price ?? 0).toFixed(2)}</bdi>
+              <span className="block text-xs uppercase tracking-wider text-[#10774b]">{pick.name}</span>
+              <bdi dir="ltr">AED {(pick.price ?? 0).toFixed(2)}</bdi>
             </Link>
           )}
         </div>
@@ -95,13 +92,6 @@ export function Hero() {
           ))}
         </div>
       </div>
-      {translated.length > 0 && (
-        <div id="sellers" className="mx-auto flex max-w-6xl scroll-mt-20 snap-x gap-6 overflow-x-auto px-5 py-6">
-          {translated.map((item, i) => (
-            <MealCard key={item.id ?? item.name} {...item} eager={i < 2} />
-          ))}
-        </div>
-      )}
     </section>
   )
 }
