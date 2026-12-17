@@ -57,7 +57,9 @@
     "title": "أطباق مختارة",
     "disclaimer": "الصورة المعروضة للتوضيح فقط — قد يختلف الطبق الفعلي عما هو معروض.",
     "emptyState": "لا شيء هنا بعد — قريباً.",
-    "navHeading": "تريد شيئاً آخر؟",
+    "bestSellers": "الأكثر مبيعاً",
+    "subcategory": "الفئة الفرعية",
+    "showMore": "عرض المزيد",
     "cats": {
       "all": "الكل",
       "meals": "الوجبات",
@@ -257,7 +259,8 @@
   "meals": {
     "addMeal": "أضف {name} إلى الطلب",
     "chooseServing": "اختر حجم وجبة {name}",
-    "closeDetails": "إغلاق تفاصيل الوجبة",
+    "viewDetails": "عرض تفاصيل {name}",
+    "closeDetails": "إغلاق",
     "nutrition": "القيمة الغذائية",
     "nutritionSource": "البيانات الغذائية من FatSecret",
     "proteinLabel": "بروتين",

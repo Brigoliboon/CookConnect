@@ -38,13 +38,16 @@ Note: the DB stores `wrap`, not `wraps`. The endpoint is literal — it never gu
 - [x] **L4** every `recipe` has `id` + `servings`; no `sales`/`units`/`qty` keys
 - [x] **L5** `npx tsc --noEmit` clean; `npm run lint` no new errors (baseline 50 problems / 16 errors)
 
-## H — Hero wiring (`components/landing/Hero.tsx`)
+## H — Hero and Curated Plates
 
-- [x] **H1** `hooks/useShowcase.ts` — SWR fetch of `/api/showcase`, same options as `useRecipes` (dedupe 30s, `revalidateOnFocus: false`)
-- [x] **H2** cards built with `toMenuItem` (`lib/menu-map.ts`) so hero, `/menu` and category pages share one recipe→card mapping
-- [x] **H3** hardcoded `featured` fallback removed (user decision) — the row renders nothing until `/api/showcase` resolves, so a fake/stale dish is never shown. The row animates at `delay: 0.8`, which normally covers the fetch.
-- [x] **H4** `npx tsc --noEmit` clean; `npm run lint` unchanged; `/` renders 200 with no fallback dish names in the SSR HTML
-- [ ] **H5** manual browser check: after hydration the hero shows the 4 winners (beef/seafood/wrap/pizza); before that the row is empty (no skeleton). No browser automation available in this environment — run in a browser.
+Checked in Chromium with English and Arabic fixtures on desktop and mobile.
+
+- [x] **H1** Load the homepage with four showcase picks. The hero and Curated Plates share one `/api/showcase` request through `useShowcase`. No category request runs on initial load.
+- [x] **H2** The hero keeps its heading and benefits strip. There is no duplicate card row below it. The dish badge links to `#meals`.
+- [x] **H3** Best sellers shows the four picks using the compact `MenuMealCard` and `toMenuItem`. Tap a single-serving meal to add one item. The info button opens details without adding anything.
+- [x] **H4** Select Meals above the cards. Show more reveals the next four items or the remaining items. Change subcategories, check an empty result, then switch to Drinks and back. Meals resets to Beef and the first four cards.
+- [x] **H5** Choose a serving and verify its price in the cart. Cancel a modifier selection and verify the cart stays unchanged.
+- [x] **H6** Return a null recipe for every showcase category. Verify the hero omits its dish badge and Curated Plates loads Meals with Beef selected.
 
 ## D — Data prerequisite (known, non-blocking)
 

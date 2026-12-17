@@ -57,7 +57,9 @@
     "title": "Curated Plates",
     "disclaimer": "The image shown is for presentation only — the actual dish may vary from what is displayed.",
     "emptyState": "Nothing here yet — coming soon.",
-    "navHeading": "Want something else?",
+    "bestSellers": "Best sellers",
+    "subcategory": "Subcategory",
+    "showMore": "Show more",
     "cats": {
       "all": "All",
       "meals": "Meals",
@@ -257,7 +259,8 @@
   "meals": {
     "addMeal": "Add {name} to order",
     "chooseServing": "Choose a serving for {name}",
-    "closeDetails": "Close meal details",
+    "viewDetails": "View details for {name}",
+    "closeDetails": "Close",
     "nutrition": "Nutrition",
     "nutritionSource": "Nutrition data from FatSecret",
     "proteinLabel": "Protein",

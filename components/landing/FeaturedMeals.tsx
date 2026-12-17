@@ -1,318 +1,183 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import dynamic from "next/dynamic"
-import Image from "next/image"
-import { motion } from "framer-motion"
-import { ArrowRight } from "lucide-react"
-import { useTranslations, useLocale } from "next-intl"
-import { Link } from "@/i18n/navigation"
-import { translateContent } from "@/constants/translations"
-import { PremiumGallery } from "@/components/landing/PremiumGallery"
+import { useState } from "react"
+import { ArrowRight, ChevronDown } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
+import { MenuMealCard } from "@/app/[locale]/menu/MenuMealCard"
+import { categories, catValues, subValues } from "@/app/[locale]/menu/menu-categories"
 import { recipeListUrl, useRecipes } from "@/hooks/useRecipes"
-import { MealCard } from "@/components/landing/MealCard"
-import { toDialogMeal } from "@/lib/meal-detail"
-import type { MealServingOption, MenuItem as DialogMeal } from "@/constants"
+import { useShowcase } from "@/hooks/useShowcase"
+import { Link } from "@/i18n/navigation"
+import { toMenuItem } from "@/lib/menu-map"
 
-const MealDetailDialog = dynamic(
-  () => import("@/components/ui/MealDetailDialog").then((mod) => mod.MealDetailDialog),
-  { ssr: false },
-)
+const ROW_SIZE = 4
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 25 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] as const, delay: i * 0.12 },
-  }),
-}
-
-interface MenuItem {
-  id: string
-  name: string
-  category: string
-  price: number
-  calories: number
-  protein: number
-  carbs: number
-  fats: number
-  image: string
-  description: string
-  has_addons: boolean
-  has_modifiers: boolean
-  servings: MealServingOption[]
-}
-
-const fallbackImages: Record<string, string> = {
-  beef: "/placeholder/empty_plate.svg",
-  chicken: "/placeholder/empty_plate.svg",
-  seafood: "/placeholder/empty_plate.svg",
-  salad: "/placeholder/empt_salad_bowl.png",
-  wrap: "/placeholder/empty_plate.svg",
-  breakfast: "/placeholder/empty_bowl.png",
-  pasta: "/placeholder/empty_plate.svg",
-  soup: "/placeholder/empty_bowl.png",
-  pizza: "/placeholder/empty_plate.svg",
-  burgers: "/placeholder/empty_plate.svg",
-  drinks: "/drink_sample.svg",
-  biryani: "/placeholder/empty_plate.svg",
-  risotto: "/placeholder/empty_plate.svg",
-  smoothie: "/drink_sample.svg",
-  juice: "/drink_sample.svg",
-  beverages: "/drink_sample.svg",
-  desserts: "/drink_sample.svg",
-  "rice-sides": "/placeholder/empty_plate.svg",
-  platters: "/drink_sample.svg",
-  vegetable: "/placeholder/empty_plate.svg",
-}
-
-function mapRecipe(r: Record<string, unknown>): MenuItem {
-  const category = (r.category as string) ?? ""
-  const servings = ((r.servings as Record<string, unknown>[]) ?? [])
-    .filter((s) => (s.is_active as boolean) !== false)
-    .map((s) => ({
-      id: s.id as string,
-      name: (s.name as string | null) ?? null,
-      price: (s.price as number | null) ?? null,
-      calories: (s.calories as number | null) ?? null,
-      nutrition: (s.nutrition as MealServingOption["nutrition"]) ?? null,
-      is_active: (s.is_active as boolean) ?? true,
-    }))
-  const first = servings[0]
-  return {
-    id: (r.id as string) ?? "",
-    name: (r.name as string) ?? "",
-    category,
-    price: first?.price ?? 0,
-    calories: first?.calories ?? 0,
-    protein: first?.nutrition?.protein_g ?? 0,
-    carbs: first?.nutrition?.carbs_g ?? 0,
-    fats: first?.nutrition?.fats_g ?? 0,
-    image: (r.image_path as string) ?? fallbackImages[category] ?? "/drink_sample.svg",
-    description: (r.description as string) ?? "",
-    has_addons: r.has_addons === true,
-    has_modifiers: r.has_modifiers === true,
-    servings,
-  }
-}
-
-// Thumbnails come from public/menu-icons/ (see tools/optimize-category-icons.mjs)
-// so a 32px nav icon never ships its 1-5MB source art.
-const categories = [
-  { id: "meals", image: "/menu-icons/meals.webp", subs: ["beef", "chicken", "seafood", "soup", "biryani", "risotto", "vegetable", "breakfast"] },
-  { id: "salad", image: "/menu-icons/salad.webp" },
-  { id: "rice-sides", image: "/menu-icons/rice-sides.webp" },
-  { id: "platters", image: "/menu-icons/platters.webp" },
-  { id: "pasta", image: "/menu-icons/pasta.webp" },
-  { id: "wraps", image: "/menu-icons/wraps.webp" },
-  { id: "pizza", image: "/menu-icons/pizza.webp" },
-  { id: "burgers", image: "/menu-icons/burgers.webp" },
-  { id: "desserts", image: "/menu-icons/desserts.webp" },
-  { id: "drinks", image: "/menu-icons/drinks.webp", subs: ["smoothie", "juice", "beverages"] },
-]
-
-const subValues: Record<string, string> = {
-  beef: "beef",
-  chicken: "chicken",
-  seafood: "seafood",
-  soup: "soup",
-  breakfast: "breakfast",
-  biryani: "biryani",
-  risotto: "risotto",
-  vegetable: "vegetable",
-  smoothie: "smoothie",
-  juice: "juice",
-  beverages: "beverages",
-}
-
-const catValues: Record<string, string> = {
-  salad: "salad",
-  "rice-sides": "rice-sides",
-  platters: "platters",
-  pasta: "pasta",
-  wraps: "wrap",
-  pizza: "pizza",
-  burgers: "burgers",
-  desserts: "desserts",
-  drinks: "drinks",
-}
-
-function gallerySize(width: number) {
-  if (width < 640) return 1
-  if (width < 900) return 2
-  if (width < 1152) return 3
-  return 4
+function CategoryFilter({
+  label,
+  options,
+  value,
+  onChange,
+  secondary = false,
+}: {
+  label: string
+  options: { id: string; label: string }[]
+  value: string
+  onChange: (id: string) => void
+  secondary?: boolean
+}) {
+  return (
+    <>
+      <div className="relative min-w-0 flex-1 lg:hidden">
+        <select
+          aria-label={label}
+          className="min-h-11 w-full appearance-none truncate rounded-xl border border-green-900/15 bg-white ps-3 pe-9 text-sm font-bold"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          {options.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          aria-hidden
+          size={16}
+          className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2"
+        />
+      </div>
+      <div
+        role="group"
+        aria-label={label}
+        className={`hidden flex-wrap items-center lg:flex ${secondary ? "gap-2" : "justify-between gap-x-4 border-b border-green-900/15"}`}
+      >
+        {options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={value === option.id}
+            onClick={() => onChange(option.id)}
+            className={`cursor-pointer whitespace-nowrap font-bold transition-colors ${
+              secondary
+                ? "rounded-full bg-white px-4 py-2 text-sm hover:bg-green-100 aria-pressed:bg-[#10774b] aria-pressed:text-white"
+                : "border-b-[3px] border-transparent py-3 text-sm text-[#52645c] hover:text-[#10774b] aria-pressed:border-[#10774b] aria-pressed:text-[#10774b]"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </>
+  )
 }
 
 export function FeaturedMeals() {
   const t = useTranslations("featured")
+  const catalog = useTranslations("catalog")
   const locale = useLocale()
-  const [activeCategory, setActiveCategory] = useState("meals")
-  const [activeSub, setActiveSub] = useState("beef")
-  const [selected, setSelected] = useState<DialogMeal | null>(null)
-  const activeCat = categories.find((c) => c.id === activeCategory)
-  const activeValue = activeCat?.subs ? (subValues[activeSub] ?? activeCat.subs[0]) : catValues[activeCategory]
-  const recipeUrl = recipeListUrl({ category: activeValue, sort: "name" })
-  const { data, isLoading } = useRecipes(recipeUrl)
-  const filtered = useMemo(
-    () => (data?.data ?? []).map((recipe) => mapRecipe(recipe as unknown as Record<string, unknown>)),
-    [data],
+  const [category, setCategory] = useState("best")
+  const [sub, setSub] = useState("")
+  const [visible, setVisible] = useState(ROW_SIZE)
+
+  // The hero uses the same SWR key. No category request is needed for the initial selection.
+  const showcase = useShowcase()
+  const picks = showcase.data?.data.flatMap(({ recipe }) => (recipe ? [recipe] : [])) ?? []
+  const hasPicks = showcase.isLoading || picks.length > 0
+  const selected = category === "best" && !hasPicks ? "meals" : category
+  const subs = categories.find((item) => item.id === selected)?.subs
+  const selectedSub = sub || subs?.[0]
+  const filter = selectedSub ? subValues[selectedSub] : catValues[selected]
+  const recipes = useRecipes(
+    selected === "best" ? null : recipeListUrl({ category: filter, isActive: true, sort: "name" }),
   )
+  const loading = selected === "best" ? showcase.isLoading : recipes.isLoading
+  const items = selected === "best" ? picks : (recipes.data?.data ?? [])
+  const options = categories.map(({ id }) => ({ id, label: t(`cats.${id}`) }))
+  if (hasPicks) options.unshift({ id: "best", label: t("bestSellers") })
 
   return (
-    <section id="meals" className="relative mx-auto mt-12 max-w-6xl overflow-hidden rounded-3xl bg-[#f7fbf6]">
-
-      <div className="relative z-10 mx-auto flex flex-col justify-center px-8 py-10 max-sm:px-4">
-        <motion.p
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={fadeUp}
-          custom={0}
-          className="font-nunito text-[11px] font-semibold uppercase tracking-[0.3em] text-green-950"
-        >
-          {t("eyebrow")}
-        </motion.p>
-
-        <motion.h2
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={fadeUp}
-          custom={1}
-          className="font-playfair mt-4 text-4xl font-medium leading-tight text-green-950 sm:text-5xl max-sm:text-3xl"
-        >
+    <section
+      id="meals"
+      aria-labelledby="curated-plates"
+      className="mx-auto mt-12 max-w-6xl rounded-3xl bg-[#f7fbf6] px-4 py-8 text-[#103f2a] sm:px-8 sm:py-10"
+    >
+      <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#10774b] rtl:tracking-normal">
+        {t("eyebrow")}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="curated-plates" className="font-playfair text-3xl font-semibold leading-tight sm:text-5xl">
           {t("title")}
-        </motion.h2>
-
-        <motion.p
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={fadeUp}
-          custom={2}
-          className="font-nunito mt-3 text-sm font-light text-green-950 max-sm:text-xs"
+        </h2>
+        <Link
+          href="/menu"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#10774b] hover:underline"
         >
-          {t("disclaimer")}
-        </motion.p>
+          {t("viewMenu")} <ArrowRight aria-hidden size={16} className="rtl:rotate-180" />
+        </Link>
+      </div>
+      <p className="mt-2 text-xs text-[#52645c] sm:text-sm">{t("disclaimer")}</p>
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={fadeUp}
-          custom={3}
-          className="mt-5 flex justify-end"
-        >
-          <Link
-            href="/menu"
-            className="font-nunito inline-flex items-center gap-2 border border-green-900/20 bg-white px-4 py-2 text-xs font-semibold text-green-950 transition-colors hover:bg-white hover:text-neutral-900"
-          >
-            {t("viewMenu")}
-            <ArrowRight size={15} />
-          </Link>
-        </motion.div>
-
-        {/* Gallery */}
-        <PremiumGallery key={activeValue} getItemsPerPage={gallerySize} className="mt-5 w-full max-sm:mt-4" itemScale={1}>
-          {isLoading ? (
-            <div className="flex h-full w-full items-center justify-center">
-              <div className="size-8 animate-spin rounded-full border-2 border-green-900/20 border-t-white" />
-            </div>
-          ) : filtered.length > 0 ? (
-            filtered.map((item) => (
-              <MealCard
-                key={item.id}
-                {...item}
-                width="w-60 max-sm:w-56"
-                scale={1}
-                name={translateContent(item.name, locale)}
-                description={translateContent(item.description, locale)}
-                onClick={() =>
-                  setSelected(
-                    toDialogMeal({
-                      ...item,
-                      name: translateContent(item.name, locale),
-                      description: translateContent(item.description, locale),
-                    }),
-                  )
-                }
-              />
-            ))
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <p className="font-nunito text-sm text-green-950">{t("emptyState")}</p>
-            </div>
-          )}
-        </PremiumGallery>
-
-        {/* Category nav */}
-        <div className="mt-10 flex flex-col items-center">
-          <motion.p
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={fadeUp}
-            className="font-nunito text-2xl font-medium leading-tight text-green-950 max-sm:text-xl"
-          >
-            {t("navHeading")}
-          </motion.p>
-
-          <div className="mt-4 flex flex-wrap justify-center gap-3 max-sm:w-full max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:gap-2 max-sm:px-4 max-sm:snap-x max-sm:snap-mandatory max-sm:pb-2">
-            {categories.map((cat) => (
-              <motion.button
-                key={cat.id}
-                onClick={() => {
-                  if (cat.id === activeCategory) return
-                  setActiveCategory(cat.id)
-                  if (cat.subs?.length) setActiveSub(cat.subs[0])
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-                className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 backdrop-blur-sm transition-all max-sm:gap-1.5 max-sm:px-3 max-sm:py-1.5 max-sm:snap-center ${
-                  activeCategory === cat.id
-                    ? "border-green-900 bg-green-100 text-green-950"
-                    : "border-green-900/20 bg-white text-green-950 hover:bg-green-100"
-                }`}
-              >
-                <Image src={cat.image} alt={t(`cats.${cat.id}`)} width={32} height={32} unoptimized loading="lazy" decoding="async" className="size-8 rounded-full object-cover max-sm:size-6" />
-                <span className="font-nunito text-sm font-semibold max-sm:text-xs">{t(`cats.${cat.id}`)}</span>
-              </motion.button>
-            ))}
-          </div>
-
-          <div
-            className={`grid w-full transition-all duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
-              activeCat?.subs ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="flex flex-wrap justify-center gap-2 max-sm:w-full max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:px-4 max-sm:snap-x max-sm:snap-mandatory max-sm:pb-2">
-                {activeCat?.subs?.map((sub) => (
-                  <button
-                    key={sub}
-                    onClick={() => {
-                      if (sub === activeSub) return
-                      setActiveSub(sub)
-                    }}
-                    className={`font-nunito shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors max-sm:snap-center ${
-                      activeSub === sub
-                        ? "border-green-900/20 bg-green-100 text-green-950"
-                        : "border-green-900/20 bg-white/5 text-green-950 hover:bg-white/15 hover:text-green-950"
-                    }`}
-                  >
-                    {t(`subs.${sub}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="my-5 flex gap-2 lg:flex-col lg:gap-4">
+        <CategoryFilter
+          label={catalog("categories")}
+          options={options}
+          value={selected}
+          onChange={(id) => {
+            setCategory(id)
+            setSub("")
+            setVisible(ROW_SIZE)
+          }}
+        />
+        {subs && selectedSub && (
+          <CategoryFilter
+            secondary
+            label={t("subcategory")}
+            options={subs.map((id) => ({ id, label: t(`subs.${id}`) }))}
+            value={selectedSub}
+            onChange={(id) => {
+              setSub(id)
+              setVisible(ROW_SIZE)
+            }}
+          />
+        )}
       </div>
 
-      {selected && <MealDetailDialog item={selected} onClose={() => setSelected(null)} />}
+      <div aria-busy={loading} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {loading ? (
+          Array.from({ length: ROW_SIZE }, (_, index) => (
+            <div
+              key={index}
+              className="aspect-[4/5] rounded-2xl bg-green-950/5 motion-safe:animate-pulse lg:aspect-[9/10]"
+            />
+          ))
+        ) : items.length ? (
+          items.slice(0, visible).map((recipe) => {
+            const item = toMenuItem(recipe, locale)
+            return (
+              <MenuMealCard
+                key={item.id}
+                item={item}
+                variant="compact"
+                name={item.name}
+                description={item.description}
+              />
+            )
+          })
+        ) : (
+          <p role="status" className="col-span-full py-10 text-center text-sm">
+            {t("emptyState")}
+          </p>
+        )}
+      </div>
+      {visible < items.length && (
+        <button
+          type="button"
+          className="mx-auto mt-5 flex min-h-11 items-center gap-1.5 font-bold text-[#10774b] hover:underline"
+          onClick={() => setVisible((count) => count + ROW_SIZE)}
+        >
+          {t("showMore")} <ChevronDown aria-hidden size={16} />
+        </button>
+      )}
     </section>
   )
 }
