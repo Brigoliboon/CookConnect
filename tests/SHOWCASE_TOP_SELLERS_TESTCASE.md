@@ -51,6 +51,9 @@ Checked in Chromium with English and Arabic fixtures on desktop and mobile.
 - [x] **H7** Open meal details with 14.09999999999999 g fat, 0.600000000000001 g sugar, 1538.9 mg sodium and 558.00001 calories. Verify localized equivalents of 14.1 g, 0.6 g, 1,539 mg and 558 Cal. Each amount and unit fits on one line.
 - [x] **H8** Check that zero remains visible, whole grams have no trailing decimal and invalid or missing values disappear. The entire nutrition section disappears when no valid values remain.
 
+- [x] **H9** With the mobile drawer closed, switch between English and Arabic using the header toggle. Verify the header fits the viewport at widths from 320px to 390px.
+- [x] **H10** Check the localized View Full Menu link below the gallery on mobile and desktop. Verify it remains below Show more and the expanded grid, with 24px of clearance.
+
 ## D — Data prerequisite (known, non-blocking)
 
 - [ ] **D1** All delivered items today have `recipe_id = NULL` ⇒ every category ties at 0 ⇒ winner = name-ascending pick. The showcase is therefore **name-ordered until a delivered order carries a recipe_id**. Same caveat as `tests/RECIPE_SORT_TESTCASE.md` D1; both self-heal together.
