@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import type { MenuItem } from "./MenuClient"
 
 interface Props {
+  showDetails: boolean
   item: MenuItem
   name: string
   description: string
@@ -14,7 +15,7 @@ interface Props {
 }
 
 // Keep the menu picker independent of the employee barcode and sticker tools.
-export default function MenuMealDetails({ item, name, description, onAdd, onClose }: Props) {
+export default function MenuMealDetails({ item, name, description, showDetails, onAdd, onClose }: Props) {
   const t = useTranslations("meals")
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -69,7 +70,7 @@ export default function MenuMealDetails({ item, name, description, onAdd, onClos
           </button>
         </div>
         <div className="space-y-4 overflow-y-auto overscroll-contain p-5">
-          {description && <p className="text-sm leading-relaxed text-neutral-600">{description}</p>}
+          {showDetails && description && <p className="text-sm leading-relaxed text-neutral-600">{description}</p>}
           {item.servings.length > 1 && (
             <fieldset className="space-y-2">
               <legend className="mb-2 font-bold">{t("servingAria")}</legend>
@@ -95,7 +96,7 @@ export default function MenuMealDetails({ item, name, description, onAdd, onClos
               ))}
             </fieldset>
           )}
-          {(calories != null || nutrients.some(([, value]) => value != null)) && (
+          {showDetails && (calories != null || nutrients.some(([, value]) => value != null)) && (
             <section>
               <div className="mb-2 flex justify-between font-bold">
                 <h3>{t("nutrition")}</h3>

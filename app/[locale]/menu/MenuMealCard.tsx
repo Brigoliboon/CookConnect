@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image, { getImageProps } from "next/image"
-import { Check, Plus, Utensils } from "lucide-react"
+import { Check, Info, Plus, Utensils } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { imageVariant } from "@/lib/images"
 import { flyMealToCart } from "@/components/landing/mealToCart"
@@ -80,7 +80,7 @@ export function MenuMealCard({
   const addMealToCart = useAddMealToCart()
   const { elementRef, prefetch } = useModifierPrefetch<HTMLElement>(item.id, item.has_modifiers)
   const addButton = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
+  const [dialog, setDialog] = useState<"serving" | "details" | null>(null)
   const [added, setAdded] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const compact = variant === "compact"
@@ -94,7 +94,7 @@ export function MenuMealCard({
   )
 
   async function add(index: number) {
-    setOpen(false)
+    setDialog(null)
     const serving = item.servings[index]
     const addedOk = await addMealToCart({
       recipeId: item.id,
@@ -123,6 +123,15 @@ export function MenuMealCard({
           className={`relative grid place-items-center bg-radial-[at_32%_18%] from-[#fafbf6] to-[#ebf2e8] group-[&:nth-child(4n+2)]:to-[#f4eee3] group-[&:nth-child(4n+3)]:to-[#f4eee3] ${compact ? gridPhoto : listPhoto}`}
         >
           <MealPhoto key={item.image} src={item.image} alt={name} compact={compact} />
+          <button
+            type="button"
+            aria-label={t("viewDetails", { name })}
+            aria-haspopup="dialog"
+            onClick={() => setDialog("details")}
+            className="absolute end-0 top-0 z-10 grid size-10 cursor-pointer place-items-center rounded-full text-green-950 hover:text-green-700"
+          >
+            <Info aria-hidden className="size-6 rounded-full bg-white/95 p-0.5 shadow-sm" />
+          </button>
         </div>
         <div
           className={`grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-1 gap-y-1 p-3 sm:p-4 ${compact ? "max-sm:grid-rows-[1fr_auto]" : ""}`}
@@ -130,14 +139,7 @@ export function MenuMealCard({
           <h3
             className={`text-[15px] font-extrabold leading-tight text-[#162e22] sm:text-lg rtl:leading-normal ${compact ? "max-sm:col-span-2 sm:self-end" : "self-end"}`}
           >
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setOpen(true)}
-              className="cursor-pointer text-start [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset"
-            >
-              {name}
-            </button>
+            <span className="[overflow-wrap:anywhere]">{name}</span>
           </h3>
           <bdi
             dir="ltr"
@@ -145,13 +147,14 @@ export function MenuMealCard({
           >
             <small className="font-bold">AED</small> {item.price.toFixed(2)}
           </bdi>
+          {/* Stretch the add button over the article. Only the info control sits above it. */}
           <button
             ref={addButton}
             type="button"
             aria-label={multiple ? t("chooseServing", { name }) : t("addMeal", { name })}
             aria-haspopup={multiple || item.has_modifiers ? "dialog" : undefined}
-            onClick={() => (multiple ? setOpen(true) : add(0))}
-            className={`relative col-start-2 grid size-11 cursor-pointer place-items-center self-center rounded-full bg-[#10774b] text-white hover:bg-green-950 motion-safe:active:scale-95 ${compact ? "row-start-2 sm:row-span-2 sm:row-start-1" : "row-span-2 row-start-1"}`}
+            onClick={() => (multiple ? setDialog("serving") : add(0))}
+            className={`col-start-2 grid size-11 cursor-pointer place-items-center self-center rounded-full bg-[#10774b] text-white after:absolute after:inset-0 hover:bg-green-950 focus-visible:after:ring-2 focus-visible:after:ring-inset motion-safe:active:[&>svg]:scale-90 ${compact ? "row-start-2 sm:row-span-2 sm:row-start-1" : "row-span-2 row-start-1"}`}
           >
             {added ? <Check aria-hidden size={21} /> : <Plus aria-hidden size={21} />}
             <span className="sr-only" role="status">
@@ -160,13 +163,14 @@ export function MenuMealCard({
           </button>
         </div>
       </article>
-      {open && (
+      {dialog && (
         <MenuMealDetails
+          showDetails={dialog === "details"}
           item={item}
           name={name}
           description={description}
           onAdd={add}
-          onClose={() => setOpen(false)}
+          onClose={() => setDialog(null)}
         />
       )}
     </>

@@ -257,7 +257,8 @@
   "meals": {
     "addMeal": "Add {name} to order",
     "chooseServing": "Choose a serving for {name}",
-    "closeDetails": "Close meal details",
+    "viewDetails": "View details for {name}",
+    "closeDetails": "Close",
     "nutrition": "Nutrition",
     "nutritionSource": "Nutrition data from FatSecret",
     "proteinLabel": "Protein",
