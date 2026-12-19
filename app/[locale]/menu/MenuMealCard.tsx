@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Image, { getImageProps } from "next/image"
+import Image from "next/image"
 import { Check, Info, Plus, Utensils } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { imageVariant } from "@/lib/images"
@@ -45,23 +45,17 @@ function MealPhoto({ src, alt, compact }: { src: string; alt: string; compact: b
     return <Utensils aria-hidden className="size-10 text-green-900/40" />
   }
 
-  // Use a real storage variant as the optimizer input. Fixed slots cap downloads at 2x.
-  const photo = { src: imageVariant(src, 600), quality: 70 }
-  const width = compact ? 192 : 96
-  const mobile = compact && getImageProps({ ...photo, alt, width: 144, height: 144 }).props.srcSet
   return (
-    <picture className="absolute inset-[4%] flex items-center justify-center">
-      {mobile && <source media="(max-width: 430px)" srcSet={mobile} />}
-      <Image
-        {...photo}
-        alt={alt}
-        width={width}
-        height={width}
-        loading="lazy"
-        onError={() => setFailed(true)}
-        className="h-full w-full max-w-48 object-contain drop-shadow-md motion-safe:transition-transform motion-safe:group-hover:scale-105"
-      />
-    </picture>
+    <Image
+      src={imageVariant(src, 600)}
+      alt={alt}
+      fill
+      sizes={compact ? "(max-width: 1023px) 50vw, 288px" : "144px"}
+      quality={70}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
+    />
   )
 }
 
@@ -120,7 +114,7 @@ export function MenuMealCard({
         className={`${cardClass} group font-nunito hover:shadow-md ${compact ? "flex-col" : ""}`}
       >
         <div
-          className={`relative grid place-items-center bg-radial-[at_32%_18%] from-[#fafbf6] to-[#ebf2e8] group-[&:nth-child(4n+2)]:to-[#f4eee3] group-[&:nth-child(4n+3)]:to-[#f4eee3] ${compact ? gridPhoto : listPhoto}`}
+          className={`relative grid place-items-center overflow-hidden bg-radial-[at_32%_18%] from-[#fafbf6] to-[#ebf2e8] group-[&:nth-child(4n+2)]:to-[#f4eee3] group-[&:nth-child(4n+3)]:to-[#f4eee3] ${compact ? gridPhoto : listPhoto}`}
         >
           <MealPhoto key={item.image} src={item.image} alt={name} compact={compact} />
           <button
@@ -128,7 +122,7 @@ export function MenuMealCard({
             aria-label={t("viewDetails", { name })}
             aria-haspopup="dialog"
             onClick={() => setDialog("details")}
-            className="absolute end-0 top-0 z-10 grid size-10 cursor-pointer place-items-center rounded-full text-green-950 hover:text-green-700"
+            className="absolute end-0 top-0 z-10 grid size-11 cursor-pointer place-items-center rounded-full text-green-950 hover:text-green-700"
           >
             <Info aria-hidden className="size-6 rounded-full bg-white/95 p-0.5 shadow-sm" />
           </button>

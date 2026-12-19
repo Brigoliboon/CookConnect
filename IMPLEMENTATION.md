@@ -164,6 +164,8 @@ Boon confirmed 2026-11-24: v1 is pick-one and required only; the order snapshot 
 
 ## Progress log
 
+- 2026-12-19 (Asia/Manila) — FR-2, FR-6, NFR-1. Curated Plates and menu cards now fill the photo area with a centered crop. Responsive image sizes follow the card layout, and hover zoom stays within the photo area.
+
 - 2026-12-17 (Asia/Manila) — FR-1–2. Moved the EN/AR toggle from the mobile drawer into the header beside the cart. View Full Menu now sits below Curated Plates and spans the available width on phones.
 
 - 2026-12-17 (Asia/Manila) — FR-6. The meal details dialog validates nutrition values and rounds grams to one decimal place at most. Calories and sodium display as whole numbers. The layout keeps each number and unit together on narrow screens.
